@@ -1,0 +1,439 @@
+/*
+ * CRT atmosphere and boot-sequence motion.
+ * Imported from CrtOverlay / BootGate so global.css stays untouched.
+ * Every keyframe is prefixed crt- or boot- to avoid collisions.
+ */
+
+/* -------------------------------------------------------------------------- */
+/* CRT atmosphere                                                             */
+/* -------------------------------------------------------------------------- */
+
+.crt-overlay {
+  /* Sweep mirrors ROUTE_SWEEP_MS in CrtOverlay.tsx. */
+  --crt-sweep-ms: 300ms;
+  --crt-flash-ms: 90ms;
+  --crt-band-ms: 10s;
+  --crt-flicker-ms: 4s;
+
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  overflow: hidden;
+  pointer-events: none;
+  animation: crt-soft-flicker var(--crt-flicker-ms) linear infinite;
+}
+
+/* Flat, low-opacity band; no gradient so the texture stays below 3%. */
+.crt-scan-band {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 12vh;
+  background-color: var(--color-paper);
+  opacity: 0.02;
+  animation: crt-scan-band var(--crt-band-ms) linear infinite;
+  will-change: transform;
+}
+
+.crt-route-sweep {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.crt-route-sweep-flash {
+  position: absolute;
+  inset: 0;
+  background-color: var(--color-deep);
+  opacity: 0;
+  animation: crt-route-flash var(--crt-flash-ms) var(--ease-mechanical) both;
+}
+
+.crt-route-sweep-line {
+  position: absolute;
+  top: -2px;
+  inset-inline: 0;
+  height: 2px;
+  background-color: var(--color-accent);
+  animation: crt-route-sweep var(--crt-sweep-ms) linear both;
+  will-change: transform;
+}
+
+@keyframes crt-soft-flicker {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  48%,
+  52% {
+    opacity: 0.98;
+  }
+}
+
+@keyframes crt-scan-band {
+  from {
+    transform: translateY(-120%);
+  }
+
+  to {
+    transform: translateY(calc(100vh + 20%));
+  }
+}
+
+@keyframes crt-route-sweep {
+  from {
+    transform: translateY(0);
+  }
+
+  to {
+    transform: translateY(100vh);
+  }
+}
+
+@keyframes crt-route-flash {
+  0% {
+    opacity: 0.2;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Boot sequence                                                              */
+/* -------------------------------------------------------------------------- */
+
+.boot-overlay {
+  /* Keep these in step with BOOT_TIMING in bootScript.ts. */
+  --boot-flash-ms: 180ms;
+  --boot-power-ms: 180ms;
+  --boot-collapse-ms: 200ms;
+
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-boot);
+  overflow: hidden;
+  background-color: var(--color-deep);
+  color: var(--color-paper);
+  font-family: var(--font-mono);
+}
+
+.boot-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background-color: var(--color-deep);
+  opacity: 0;
+  animation: boot-field-flash var(--boot-flash-ms) steps(1, end) both;
+}
+
+.boot-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: clamp(1rem, 5vw, 3rem);
+  padding-bottom: clamp(4.5rem, 14vw, 7rem);
+  pointer-events: none;
+}
+
+.boot-console {
+  width: min(100%, 42rem);
+  max-height: calc(100vh - 8rem);
+  max-height: calc(100dvh - 8rem);
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  padding: clamp(0.75rem, 3.5vw, 1.5rem);
+  background-color: var(--color-deep);
+}
+
+.boot-overlay[data-phase='power'] .boot-console {
+  visibility: hidden;
+}
+
+.boot-console-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: clamp(0.75rem, 3vw, 1.25rem);
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--color-line);
+  color: var(--color-muted);
+  font-family: var(--font-display);
+  font-size: clamp(0.625rem, 2.2vw, 0.6875rem);
+  letter-spacing: 0.14em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.boot-log {
+  color: var(--color-paper);
+  font-size: clamp(0.6875rem, 2.7vw, 0.8125rem);
+  line-height: 1.75;
+}
+
+.boot-log-line {
+  height: 1.75em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: pre;
+}
+
+.boot-log-line[data-visible='false'] {
+  visibility: hidden;
+}
+
+.boot-log-segment--paper {
+  color: var(--color-paper);
+}
+
+.boot-log-segment--muted {
+  color: var(--color-muted);
+}
+
+.boot-log-segment--ok {
+  color: var(--color-ok);
+}
+
+.boot-progress {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  min-height: 1.75em;
+  margin-top: clamp(0.75rem, 3vw, 1.25rem);
+  color: var(--color-muted);
+  font-size: clamp(0.6875rem, 2.7vw, 0.8125rem);
+  line-height: 1.75;
+  white-space: nowrap;
+}
+
+.boot-progress[data-started='false'] {
+  visibility: hidden;
+}
+
+.boot-progress-track {
+  display: inline-block;
+}
+
+.boot-progress-bracket,
+.boot-progress-empty {
+  color: var(--color-line-strong);
+}
+
+.boot-progress-filled {
+  color: var(--color-accent);
+}
+
+.boot-progress-percent {
+  min-width: 4ch;
+  color: var(--color-accent);
+  text-align: right;
+}
+
+.boot-ready {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 1.6em;
+  margin-top: clamp(0.5rem, 2vw, 0.875rem);
+  color: var(--color-paper);
+  font-family: var(--font-display);
+  font-size: clamp(0.75rem, 3.4vw, 0.9375rem);
+  letter-spacing: 0.12em;
+  line-height: 1.6;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.boot-ready .caret {
+  flex-shrink: 0;
+}
+
+.boot-powerline {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  z-index: 2;
+  width: 100%;
+  height: 2px;
+  margin-top: -1px;
+  background-color: var(--color-paper);
+  transform: scaleX(0);
+  transform-origin: center;
+  animation: boot-power-line var(--boot-power-ms) var(--ease-mechanical) both;
+}
+
+.boot-powerline::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: 50%;
+  width: 14%;
+  transform: translateX(-50%);
+  background-color: var(--color-accent);
+}
+
+.boot-collapse-line {
+  position: absolute;
+  top: calc(50% - 1px);
+  inset-inline: 0;
+  z-index: 4;
+  height: 2px;
+  background-color: var(--color-accent);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.boot-overlay[data-phase='collapse'] {
+  animation: boot-collapse var(--boot-collapse-ms) var(--ease-mechanical) both;
+}
+
+.boot-overlay[data-phase='collapse'] .boot-collapse-line {
+  animation: boot-collapse-line var(--boot-collapse-ms) var(--ease-sharp) both;
+}
+
+.boot-skip {
+  position: fixed;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 0.875rem;
+  border: 1px solid var(--color-accent);
+  border-radius: 0;
+  appearance: none;
+  background-color: var(--color-deep);
+  color: var(--color-paper);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.12em;
+  line-height: 1;
+  text-transform: uppercase;
+  transition:
+    background-color var(--duration-fast) var(--ease-sharp),
+    color var(--duration-fast) var(--ease-sharp);
+}
+
+.boot-skip:hover {
+  background-color: var(--color-accent);
+  color: var(--color-deep);
+}
+
+.boot-skip:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+@keyframes boot-field-flash {
+  0%,
+  55% {
+    opacity: 0;
+    background-color: var(--color-paper);
+  }
+
+  56%,
+  62% {
+    opacity: 1;
+    background-color: var(--color-paper);
+  }
+
+  63%,
+  68% {
+    opacity: 1;
+    background-color: var(--color-charcoal);
+  }
+
+  69%,
+  75% {
+    opacity: 1;
+    background-color: var(--color-paper);
+  }
+
+  76%,
+  82% {
+    opacity: 1;
+    background-color: var(--color-charcoal);
+  }
+
+  83%,
+  100% {
+    opacity: 0;
+    background-color: var(--color-deep);
+  }
+}
+
+@keyframes boot-power-line {
+  0% {
+    transform: scaleX(0);
+  }
+
+  55%,
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes boot-collapse {
+  0% {
+    clip-path: inset(0 0 0 0);
+    opacity: 1;
+  }
+
+  55% {
+    clip-path: inset(calc(50% - 1px) 0);
+    opacity: 1;
+  }
+
+  80% {
+    clip-path: inset(calc(50% - 1px) 0);
+    opacity: 0.3;
+  }
+
+  100% {
+    clip-path: inset(calc(50% - 1px) 0);
+    opacity: 0;
+  }
+}
+
+@keyframes boot-collapse-line {
+  0%,
+  45% {
+    opacity: 0;
+  }
+
+  60% {
+    opacity: 1;
+  }
+
+  80%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crt-overlay,
+  .boot-overlay {
+    display: none !important;
+  }
+}
+
+@media print {
+  .crt-overlay,
+  .boot-overlay {
+    display: none !important;
+  }
+}
