@@ -130,9 +130,10 @@ All clear WCAG AA (4.5:1) for body text. Re-measure after changing a color.
 
 ## Deployment
 
-`.github/workflows/deploy.yml` runs on pushes to `main` and on
-`workflow_dispatch`: `npm ci`, lint, typecheck, build, then the official Pages
-actions.
+`.github/workflows/deploy.yml` runs `npm ci`, lint, typecheck, and build on
+every pull request targeting `main`, so a change is checked before it can
+deploy. On pushes to `main` and on `workflow_dispatch` it additionally uploads
+`dist` and runs the official Pages actions. Pull requests never deploy.
 
 **Owner action required:** in the repository, open **Settings → Pages → Build
 and deployment** and set **Source** to **GitHub Actions**. Until then the
