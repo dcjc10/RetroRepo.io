@@ -5,6 +5,7 @@ industrial-retro developer workstation: charcoal panels, monospace typography,
 signal orange, hairline borders, CRT texture, sharp corners.
 
 Live URL (once GitHub Pages is switched to GitHub Actions):
+
 <https://dcjc10.github.io/RetroRepo.io/>
 
 ## Stack
