@@ -36,14 +36,6 @@
   );
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .proj-docs-enter {
-    animation: none;
-    opacity: 1;
-    transform: none;
-  }
-}
-
 @media print {
   .proj-docs-enter {
     animation: none;

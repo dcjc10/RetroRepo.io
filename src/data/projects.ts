@@ -145,7 +145,7 @@ export const retrorepo = {
     'Self-hosted JetBrains Mono and IBM Plex Mono; zero external font or CDN requests.',
     'Terminal-inspired interactions, a boot sequence, file-explorer project navigation, and ASCII architecture diagrams.',
     'Static SPA deployment with a dist/404.html fallback for deep links.',
-    'Reduced-motion and print rules built into the global stylesheet.',
+    'Motion and print rules built into the global stylesheet.',
   ],
   challenges: [
     {
@@ -162,7 +162,7 @@ export const retrorepo = {
       challenge:
         'CRT texture and terminal motion can fight legibility and accessibility.',
       solution:
-        'Texture opacity stays at 5% or below, focus rings remain visible, and prefers-reduced-motion collapses non-essential animation.',
+        'Texture opacity stays at 5% or below, focus rings remain visible, and motion always plays regardless of the OS preference.',
     },
   ],
   screenshots: [],

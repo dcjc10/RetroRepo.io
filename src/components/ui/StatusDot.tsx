@@ -27,7 +27,7 @@ export function StatusDot({
         className={cn(
           'status-dot',
           toneClass[tone],
-          pulse && 'motion-safe:animate-pulse',
+          pulse && 'animate-pulse',
         )}
         aria-hidden="true"
       />

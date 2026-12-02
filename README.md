@@ -102,8 +102,7 @@ invented.
   scale, spacing, radii (0/2px only), easing; `:root` measures, z-index layers,
   border widths, motion durations.
 - `src/styles/global.css` — base layer, focus rings, CRT/grid textures,
-  `.panel` / `.label` / `.caret` / `.status-dot` utilities, scrollbars, reduced
-  motion, print.
+  `.panel` / `.label` / `.caret` / `.status-dot` utilities, scrollbars, print.
 - `src/styles/crt.css` — boot and route-sweep keyframes, prefixed `boot-`/`crt-`.
 
 Contrast on the `#252525` page background:
@@ -121,9 +120,8 @@ All clear WCAG AA (4.5:1) for body text. Re-measure after changing a color.
 - The boot overlay runs once per browser tab (1.9s timeline, 2.1s to unmount).
   It is skippable with the on-screen control or Escape, never blocks the page
   beneath it, and `?boot=1` replays it for QA without persisting.
-- `prefers-reduced-motion: reduce` disables the boot overlay, the CRT layers,
-  the route sweep, and all typing; every section then renders its final content
-  immediately.
+- Motion always plays, even when the OS reports `prefers-reduced-motion: reduce`:
+  the boot overlay, CRT layers, route sweep, and typing all run.
 - Typing uses one `requestAnimationFrame` accumulator (`useTypewriter`), not a
   timer per character, and always exposes a static text alternative.
 - Visible focus is mandatory: a 2px orange outline with 2px offset. The native

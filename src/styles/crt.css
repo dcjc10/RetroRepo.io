@@ -424,13 +424,6 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .crt-overlay,
-  .boot-overlay {
-    display: none !important;
-  }
-}
-
 @media print {
   .crt-overlay,
   .boot-overlay {

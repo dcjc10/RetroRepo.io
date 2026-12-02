@@ -1,6 +1,7 @@
-import { useMediaQuery } from './useMediaQuery'
-
-/** Reactive `prefers-reduced-motion: reduce` flag shared by every animation. */
+/**
+ * Motion always plays, even when the OS reports `prefers-reduced-motion:
+ * reduce`. Returning `false` makes every consumer take the full-motion branch.
+ */
 export function usePrefersReducedMotion(): boolean {
-  return useMediaQuery('(prefers-reduced-motion: reduce)')
+  return false
 }

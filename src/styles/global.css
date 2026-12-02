@@ -262,31 +262,6 @@
   background-color: var(--color-accent);
 }
 
-/*
- * Accessibility — content must remain fully readable when motion is reduced.
- * All non-essential animation and transition durations collapse; the caret
- * stops blinking but stays solid, and the scanline flicker stops.
- */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-
-  .caret {
-    animation: none;
-    opacity: 1;
-  }
-
-  .crt-scanlines {
-    animation: none;
-  }
-}
-
 /* Print — drop the workstation textures and render ink on white. */
 @media print {
   html,
