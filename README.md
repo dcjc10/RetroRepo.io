@@ -1,27 +1,24 @@
 # RetroRepo.io
 
 Personal developer portfolio for **Jaycee Dela Cruz** (`dcjc10`), built as an
-industrial-retro developer workstation: dark charcoal panels, monospace
-typography, signal orange, hairline borders, CRT scanlines, and sharp corners.
+industrial-retro developer workstation: charcoal panels, monospace typography,
+signal orange, hairline borders, CRT texture, sharp corners.
 
-This branch is the foundation unit: toolchain, design tokens, verified content
-records, and GitHub Pages deployment. The page currently rendered is a
-deliberately plain placeholder panel; the workstation UI is built in later units.
-
-Live URL (once Pages is enabled): <https://dcjc10.github.io/RetroRepo.io/>
+Live URL (once GitHub Pages is switched to GitHub Actions):
+<https://dcjc10.github.io/RetroRepo.io/>
 
 ## Stack
 
 - React 19 + TypeScript (strict) + Vite
 - Tailwind CSS v4 through `@tailwindcss/vite` (no PostCSS config)
-- `motion` (imported from `motion/react`), `lucide-react`, `react-router-dom`
+- `motion` for the navigation drawer only, `lucide-react` for icons, `react-router-dom`
 - Self-hosted fonts: `@fontsource-variable/jetbrains-mono` and
-  `@fontsource/ibm-plex-mono` (weights 400/500/600/700). No external runtime
-  font or CDN requests.
+  `@fontsource/ibm-plex-mono` (400/500/600/700). No external runtime font, CDN,
+  analytics, or API request.
 
 ## Local development
 
-Node 24 is expected (`.nvmrc` pins `24`). npm 11 is used locally.
+Node 24 is expected (`.nvmrc` pins `24`).
 
 ```sh
 npm install
@@ -38,101 +35,116 @@ npm run preview    # serve the built site locally
 ```
 
 `postbuild` copies `dist/index.html` to `dist/404.html`. GitHub Pages serves that
-file for unknown paths, so deep links boot the SPA instead of returning a bare
-404.
+file for unknown paths, so deep links such as `/projects/capmatch` boot the SPA
+instead of returning a bare 404.
 
-## Base path
+## Routes
 
-The site is a GitHub Pages **project site**, served from:
+| Path                 | View                                                          |
+| -------------------- | ------------------------------------------------------------- |
+| `/`                  | Terminal introduction, five-panel dashboard, About, Projects, Skills, Contact |
+| `/projects/:projectId` | Full-screen engineering documentation (lazy-loaded chunk)   |
+| anything else        | Terminal-styled 404 with a route home                         |
+
+The documentation route is code-split, and the mobile navigation (the only
+consumer of `motion`) is loaded on demand, so the initial bundle stays small.
+
+## Structure
 
 ```text
-/RetroRepo.io/
+src/
+  App.tsx                     routes, scroll restoration, lazy docs route
+  components/
+    effects/                  boot sequence (BootGate) and CRT overlay
+    layout/                   header, mobile drawer, footer, skip link
+    media/                    figure lightbox
+    ui/                       panel, terminal window, tags, buttons, rows
+  data/                       typed, verified content (see below)
+  hooks/                      typewriter, scroll spy, focus trap, media queries
+  lib/                        class merge, navigation helpers
+  sections/
+    home/                     terminal intro + developer dashboard
+    about/                    interactive terminal biography + timeline
+    projects/                 file explorer + docs/ (sidebar, sections, figures)
+    skills/                   evidence inventory
+    contact/                  command terminal + contact channels
+  styles/                     tokens, global workstation styles, CRT keyframes
 ```
-
-`vite.config.ts` sets `base: '/RetroRepo.io/'`. The router basename strips the
-trailing slash because React Router expects `/RetroRepo.io`:
-
-```ts
-import.meta.env.BASE_URL.replace(/\/$/, '')
-```
-
-If the repository is ever renamed or moved to a user site, update the Vite base
-and the router basename together. The canonical URL in `index.html` must change
-at the same time.
-
-## Deployment
-
-`.github/workflows/deploy.yml` runs on every push to `main` and on manual
-`workflow_dispatch`. It runs `npm ci`, lint, typecheck, and build, uploads
-`dist`, and deploys with the official GitHub Pages actions.
-
-**Owner action required:** in the repository, open **Settings → Pages → Build
-and deployment** and set **Source** to **GitHub Actions**. Without that setting,
-the workflow has nothing to deploy into.
-
-No secrets are required. The site is fully static.
 
 ## Content authoring
 
 All copy and project facts live in typed files under `src/data/`:
 
 - `profile.ts` — name, handle, role, focus, school, contact links. `location`,
-  `linkedin`, and `avatar` are `null` because they are unknown or unpublished.
-  The UI must render a "not published" state for LinkedIn, never a guessed URL.
+  `linkedin`, and `avatar` are `null` because they are unknown or unpublished;
+  the UI renders an explicit "not published" row for LinkedIn, never a guessed URL.
 - `skills.ts` — six categories, each item carrying `evidence` and a `source` of
   `capmatch`, `portfolio`, or `studying`. SQL is intentionally omitted: there is
-  no evidence for it.
-- `projects.ts` — CapMatch and RetroRepo.io, including objectives, features,
-  challenges, architecture notes, external links, and schematic ASCII diagrams.
-  `screenshots` is empty until real captures exist; never substitute fake
-  images. CapMatch's year is `null` because it is unconfirmed. CapMatch source is
-  private; RetroRepo.io has `live: null` and `livePending: true` until Pages is
-  enabled.
+  no evidence for it. Counts on the page are derived, not hard-coded.
+- `projects.ts` — CapMatch and RetroRepo.io: objectives, features, challenges,
+  architecture notes, external links, ASCII diagrams. `screenshots` is empty
+  until real captures exist; the figures section uses clearly labelled ASCII
+  schematics instead of fake images. CapMatch's year is `null` because it is
+  unconfirmed, and its source is private.
 - `timeline.ts` — three milestones.
-- `site.ts` — navigation, footer colophon, and copyright metadata.
+- `site.ts` — navigation, footer colophon, copyright.
 - `types.ts` — shared content types.
 
 **Do not embellish.** Facts were carried over from the previous portfolio
 (JayceeDelaCruz.io) and the verified project brief. Unknown values stay `null`,
-and no employer, location, metric, or screenshot should be invented.
+and no employer, location, metric, screenshot, or contact detail should be
+invented.
 
 ## Design system
 
 - `src/styles/tokens.css` — Tailwind v4 `@theme` tokens for colors, fonts, type
-  scale, spacing, radii, and easing, plus plain `:root` measures, z-index,
-  border widths, and motion durations.
-- `src/styles/global.css` — preflight/base, focus rings, CRT and grid textures,
-  panel/label/caret/status utilities, scrollbars, reduced motion, and print.
+  scale, spacing, radii (0/2px only), easing; `:root` measures, z-index layers,
+  border widths, motion durations.
+- `src/styles/global.css` — base layer, focus rings, CRT/grid textures,
+  `.panel` / `.label` / `.caret` / `.status-dot` utilities, scrollbars, reduced
+  motion, print.
+- `src/styles/crt.css` — boot and route-sweep keyframes, prefixed `boot-`/`crt-`.
 
-Palette contrast is verified for body text on the `#252525` page background:
+Contrast on the `#252525` page background:
 
-| Text token | Hex       | Contrast on `#252525` |
-| ---------- | --------- | --------------------- |
-| `paper`    | `#E8E5DC` | 12.17:1               |
-| `muted`    | `#A8A49A` | 6.16:1                |
+| Text token | Hex       | Contrast |
+| ---------- | --------- | -------- |
+| `paper`    | `#E8E5DC` | 12.17:1  |
+| `muted`    | `#A8A49A` | 6.16:1   |
+| `accent`   | `#F07832` | 5.48:1   |
 
-Both clear WCAG AA (4.5:1) for body text. Re-measure after changing either color.
+All clear WCAG AA (4.5:1) for body text. Re-measure after changing a color.
 
-## Accessibility and motion policy
+## Boot sequence and motion
 
-- Visible focus is mandatory: `:focus-visible` gets a 2px orange outline with a
-  2px offset. No global outline removal.
-- The native cursor is preserved; no custom cursor image is installed.
-- Textures are decorative and `pointer-events: none`. They stay at or below 5%
-  opacity.
-- `prefers-reduced-motion: reduce` collapses non-essential animation and
-  transition durations to `0.01ms`; the caret becomes a static solid block and
-  scanline flicker stops. Content remains fully readable.
-- Print styles render white background and black text and hide all textures.
-- The site makes no analytics calls and no third-party runtime requests.
+- The boot overlay runs once per browser tab (1.9s timeline, 2.1s to unmount).
+  It is skippable with the on-screen control or Escape, never blocks the page
+  beneath it, and `?boot=1` replays it for QA without persisting.
+- `prefers-reduced-motion: reduce` disables the boot overlay, the CRT layers,
+  the route sweep, and all typing; every section then renders its final content
+  immediately.
+- Typing uses one `requestAnimationFrame` accumulator (`useTypewriter`), not a
+  timer per character, and always exposes a static text alternative.
+- Visible focus is mandatory: a 2px orange outline with 2px offset. The native
+  cursor is preserved; textures are decorative and `pointer-events: none`.
 
-## Repository layout
+## Deployment
 
-```text
-src/
-  App.tsx                 placeholder foundation panel
-  main.tsx                React root, BrowserRouter basename, font imports
-  data/                   typed, verified content
-  styles/                 tokens + global workstation styles
-.github/workflows/        GitHub Pages build and deploy
-```
+`.github/workflows/deploy.yml` runs on pushes to `main` and on
+`workflow_dispatch`: `npm ci`, lint, typecheck, build, then the official Pages
+actions.
+
+**Owner action required:** in the repository, open **Settings → Pages → Build
+and deployment** and set **Source** to **GitHub Actions**. Until then the
+workflow builds but has nothing to publish.
+
+## Base path
+
+The site is a GitHub Pages **project site** served from `/RetroRepo.io/`:
+
+- `vite.config.ts` sets `base: '/RetroRepo.io/'`.
+- The router basename strips the trailing slash:
+  `import.meta.env.BASE_URL.replace(/\/$/, '')`.
+
+If the repository is renamed, update the Vite base, the router basename, and the
+canonical/OG URLs in `index.html` together.

@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 
 import { Route, Routes, useLocation } from 'react-router-dom'
 
@@ -8,9 +8,12 @@ import { MonoButton, TerminalWindow } from '@/components/ui'
 import AboutSection from '@/sections/about/AboutSection'
 import ContactSection from '@/sections/contact/ContactSection'
 import HomeSection from '@/sections/home/HomeSection'
-import ProjectDocsView from '@/sections/projects/docs/ProjectDocsView'
 import ProjectsSection from '@/sections/projects/ProjectsSection'
 import SkillsSection from '@/sections/skills/SkillsSection'
+
+const ProjectDocsView = lazy(
+  () => import('@/sections/projects/docs/ProjectDocsView'),
+)
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation()
@@ -24,6 +27,31 @@ function ScrollToTop() {
   }, [pathname, hash])
 
   return null
+}
+
+function ProjectDocsFallback() {
+  return (
+    <section
+      aria-busy="true"
+      aria-label="Project documentation loading"
+      className="min-h-[calc(100dvh-4rem)] pb-16 pt-8 sm:pt-10"
+    >
+      <div className="container-ws">
+        <TerminalWindow
+          title="MOUNTING // project documentation"
+          path="loading"
+          bodyClassName="p-4 sm:p-6"
+        >
+          <p className="font-mono text-micro uppercase tracking-[0.14em] text-accent">
+            mount in progress
+          </p>
+          <p className="mt-3 max-w-[var(--measure)] text-small text-muted">
+            The project dossier is loading. The workstation chrome stays online.
+          </p>
+        </TerminalWindow>
+      </div>
+    </section>
+  )
 }
 
 function NotFound() {
@@ -90,7 +118,9 @@ export default function App() {
           path="/projects/:projectId"
           element={
             <Layout>
-              <ProjectDocsView />
+              <Suspense fallback={<ProjectDocsFallback />}>
+                <ProjectDocsView />
+              </Suspense>
             </Layout>
           }
         />

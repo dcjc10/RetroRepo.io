@@ -81,6 +81,7 @@ export function MobileNav({ open, activeId, onClose }: MobileNavProps) {
                     >
                       <span className="flex min-w-0 flex-col gap-1">
                         <span
+                          aria-hidden="true"
                           className={cn(
                             'font-mono text-micro',
                             active ? 'text-accent' : 'text-muted',
@@ -90,18 +91,20 @@ export function MobileNav({ open, activeId, onClose }: MobileNavProps) {
                         </span>
                         <span
                           className={cn(
-                            'font-display text-heading uppercase tracking-tight',
+                            'font-display text-heading tracking-tight',
                             active
                               ? 'text-accent'
                               : 'text-paper group-hover:text-accent',
                           )}
                         >
-                          {item.label}
+                          <span className="uppercase">{item.label}</span>
                         </span>
                       </span>
-                      <StatusDot
-                        tone={active ? 'accent' : navTone[item.status]}
-                      />
+                      <span aria-hidden="true">
+                        <StatusDot
+                          tone={active ? 'accent' : navTone[item.status]}
+                        />
+                      </span>
                     </a>
                   </li>
                 )

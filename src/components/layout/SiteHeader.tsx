@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react'
 
 import { Menu, X } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
@@ -9,7 +16,16 @@ import { cn } from '@/lib/cn'
 import { sectionHref, sectionIds } from '@/lib/navigation'
 import { useMediaQuery, useScrollSpy } from '@/hooks'
 import { MonoButton, StatusDot } from '@/components/ui'
-import { MobileNav } from './MobileNav'
+
+const loadMobileNav = () => import('./MobileNav')
+
+const MobileNav = lazy(() =>
+  loadMobileNav().then((module) => ({ default: module.MobileNav })),
+)
+
+function prefetchMobileNav() {
+  void loadMobileNav()
+}
 
 /**
  * Sticky workstation chrome. Desktop nav shows the terminal label above the
@@ -37,6 +53,21 @@ export function SiteHeader() {
     const frame = window.requestAnimationFrame(() => setOpen(false))
     return () => window.cancelAnimationFrame(frame)
   }, [isDesktop])
+
+  // Keep the motion-heavy drawer out of the initial bundle, then fetch it
+  // while the browser is idle so the first tap opens without a wait.
+  useEffect(() => {
+    if (typeof window.requestIdleCallback === 'function') {
+      const idleId = window.requestIdleCallback(prefetchMobileNav, {
+        timeout: 2000,
+      })
+
+      return () => window.cancelIdleCallback(idleId)
+    }
+
+    const timeoutId = window.setTimeout(prefetchMobileNav, 200)
+    return () => window.clearTimeout(timeoutId)
+  }, [])
 
   const closeDrawer = useCallback(() => {
     setOpen(false)
@@ -84,6 +115,7 @@ export function SiteHeader() {
                       )}
                     >
                       <span
+                        aria-hidden="true"
                         className={cn(
                           'font-mono text-micro leading-none transition-colors',
                           active
@@ -95,7 +127,11 @@ export function SiteHeader() {
                       </span>
                       <span className="mt-1 flex items-center gap-1.5 text-small leading-none">
                         {item.label}
-                        {active ? <StatusDot tone="accent" /> : null}
+                        {active ? (
+                          <span aria-hidden="true">
+                            <StatusDot tone="accent" />
+                          </span>
+                        ) : null}
                       </span>
                       <span
                         className={cn(
@@ -127,6 +163,8 @@ export function SiteHeader() {
             ref={toggleRef}
             type="button"
             onClick={() => setOpen((current) => !current)}
+            onPointerEnter={prefetchMobileNav}
+            onFocus={prefetchMobileNav}
             aria-expanded={drawerOpen}
             aria-controls="mobile-nav"
             aria-label={drawerOpen ? 'Close navigation' : 'Open navigation'}
@@ -141,7 +179,15 @@ export function SiteHeader() {
         </div>
       </header>
 
-      <MobileNav open={drawerOpen} activeId={activeId} onClose={closeDrawer} />
+      {drawerOpen ? (
+        <Suspense fallback={null}>
+          <MobileNav
+            open={drawerOpen}
+            activeId={activeId}
+            onClose={closeDrawer}
+          />
+        </Suspense>
+      ) : null}
     </>
   )
 }

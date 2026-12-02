@@ -1,8 +1,11 @@
-import { Panel, SectionHeader } from '@/components/ui'
+import { SectionHeader } from '@/components/ui'
+
+import { ProjectExplorer } from './ProjectExplorer'
+import './projects.css'
 
 /**
- * Placeholder module owned by a later unit. Replace wholesale, keep the
- * default export and the `#projects` section id.
+ * Section 03: a terminal file explorer instead of project cards. Each record is
+ * a link into the full-screen documentation route.
  */
 export default function ProjectsSection() {
   return (
@@ -14,17 +17,13 @@ export default function ProjectsSection() {
       <div className="container-ws">
         <SectionHeader
           index="03"
-          label="ls projects"
+          label="projects"
           title="Projects"
           id="projects-title"
-          note="Reserved for the selected systems index and project cards."
+          note="Two documented builds. Select a record to open its engineering documentation."
         />
 
-        <Panel code="SYS.PROJECTS" title="Module pending" status="idle">
-          <p className="font-mono text-small text-muted">
-            MODULE PENDING // built in a later unit
-          </p>
-        </Panel>
+        <ProjectExplorer />
       </div>
     </section>
   )

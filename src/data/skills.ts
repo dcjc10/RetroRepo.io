@@ -78,43 +78,7 @@ export const skillCategories = [
     ],
   },
   {
-    id: '03-backend',
-    title: 'Backend Development',
-    items: [
-      {
-        name: 'Convex functions & mutations',
-        evidence:
-          'Server queries and mutations back CapMatch group, request, and matching flows.',
-        source: 'capmatch',
-      },
-      {
-        name: 'Clerk authentication',
-        evidence:
-          'Session and role handling for CapMatch student, adviser, and admin flows.',
-        source: 'capmatch',
-      },
-      {
-        name: 'Matching algorithms',
-        evidence:
-          '70% cosine similarity, 15% GPA fit, and 15% remaining capacity, ranked with a visible breakdown.',
-        source: 'capmatch',
-      },
-    ],
-  },
-  {
-    id: '04-data',
-    title: 'Databases',
-    items: [
-      {
-        name: 'Convex document schema & query design',
-        evidence:
-          'Document schema and query design for groups, adviser requests, capacity, and admin analytics in CapMatch.',
-        source: 'capmatch',
-      },
-    ],
-  },
-  {
-    id: '05-tools',
+    id: '03-tools',
     title: 'Developer Tools',
     items: [
       {
@@ -145,6 +109,42 @@ export const skillCategories = [
         evidence:
           'Ongoing study: generated code is treated as a draft that must be reviewed, typed, and tested.',
         source: 'studying',
+      },
+    ],
+  },
+  {
+    id: '04-backend',
+    title: 'Backend Development',
+    items: [
+      {
+        name: 'Convex functions & mutations',
+        evidence:
+          'Server queries and mutations back CapMatch group, request, and matching flows.',
+        source: 'capmatch',
+      },
+      {
+        name: 'Clerk authentication',
+        evidence:
+          'Session and role handling for CapMatch student, adviser, and admin flows.',
+        source: 'capmatch',
+      },
+      {
+        name: 'Matching algorithms',
+        evidence:
+          '70% cosine similarity, 15% GPA fit, and 15% remaining capacity, ranked with a visible breakdown.',
+        source: 'capmatch',
+      },
+    ],
+  },
+  {
+    id: '05-data',
+    title: 'Databases',
+    items: [
+      {
+        name: 'Convex document schema & query design',
+        evidence:
+          'Document schema and query design for groups, adviser requests, capacity, and admin analytics in CapMatch.',
+        source: 'capmatch',
       },
     ],
   },
