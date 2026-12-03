@@ -91,10 +91,6 @@ All copy and project facts live in typed files under `src/data/`:
 - `site.ts` — navigation, footer colophon, copyright.
 - `types.ts` — shared content types.
 
-**Do not embellish.** Facts were carried over from the previous portfolio
-(JayceeDelaCruz.io) and the verified project brief. Unknown values stay `null`,
-and no employer, location, metric, screenshot, or contact detail should be
-invented.
 
 ## Design system
 
