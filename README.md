@@ -117,11 +117,14 @@ All clear WCAG AA (4.5:1) for body text. Re-measure after changing a color.
 
 ## Boot sequence and motion
 
+Reduced motion is **off by default**: animations always play. The site sets
+Motion's `reducedMotion` config to `"never"` and intentionally ignores the OS
+`prefers-reduced-motion: reduce` setting, so the boot overlay, CRT layers,
+route sweep, and typing all run.
+
 - The boot overlay runs once per browser tab (1.9s timeline, 2.1s to unmount).
   It is skippable with the on-screen control or Escape, never blocks the page
   beneath it, and `?boot=1` replays it for QA without persisting.
-- Motion always plays, even when the OS reports `prefers-reduced-motion: reduce`:
-  the boot overlay, CRT layers, route sweep, and typing all run.
 - Typing uses one `requestAnimationFrame` accumulator (`useTypewriter`), not a
   timer per character, and always exposes a static text alternative.
 - Visible focus is mandatory: a 2px orange outline with 2px offset. The native
