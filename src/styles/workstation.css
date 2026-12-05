@@ -278,14 +278,6 @@ body {
   overflow: hidden;
 }
 
-.ws-empty {
-  padding: 12px var(--ws-pad-x);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  line-height: 1.4;
-  color: var(--color-muted);
-}
-
 .ws-entry {
   display: flex;
   flex-direction: column;

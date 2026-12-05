@@ -29,8 +29,10 @@ export type Session = {
   history: readonly string[]
   activeView: ViewId | null
   live: { id: number; message: string }
+  /** Bumped on every reset so consumers can drop transient input state. */
+  sessionEpoch: number
   run: (raw: string) => void
-  clear: () => void
+  reset: () => void
   openDossier: (target: DossierTarget) => void
   noteDossierClosed: (target: DossierTarget) => void
   reportUnknownPath: (path: string) => void
@@ -57,12 +59,14 @@ function sameTarget(a: DossierTarget, b: DossierTarget): boolean {
   return a.projectId === b.projectId
 }
 
-const INITIAL_ENTRY: Entry = {
-  id: 0,
-  kind: 'view',
-  command: 'whoami',
-  summary: VIEW_SUMMARIES.identity,
-  view: 'identity',
+function whoamiEntry(id: number): Entry {
+  return {
+    id,
+    kind: 'view',
+    command: 'whoami',
+    summary: VIEW_SUMMARIES.identity,
+    view: 'identity',
+  }
 }
 
 /**
@@ -78,9 +82,10 @@ export function useSession({
   const idRef = useRef(1)
   const lastUnknownRef = useRef<string | null>(null)
 
-  const [entries, setEntries] = useState<Entry[]>(() => [INITIAL_ENTRY])
+  const [entries, setEntries] = useState<Entry[]>(() => [whoamiEntry(0)])
   const [history, setHistory] = useState<string[]>([])
   const [live, setLive] = useState({ id: 0, message: '' })
+  const [sessionEpoch, setSessionEpoch] = useState(0)
 
   const announce = useCallback((message: string) => {
     setLive((current) => ({ id: current.id + 1, message }))
@@ -105,9 +110,20 @@ export function useSession({
     [appendEntry],
   )
 
-  const clear = useCallback(() => {
-    setEntries([])
-    announce('Cleared log')
+  /**
+   * Returns the console to its resting state: one fresh whoami entry (a new id
+   * so the entry animation replays), no history, and no route de-dup memory.
+   * Never navigates or closes a dossier, so a deep-linked window stays open.
+   */
+  const reset = useCallback(() => {
+    const entry = whoamiEntry(idRef.current)
+    idRef.current += 1
+
+    setEntries([entry])
+    setHistory([])
+    lastUnknownRef.current = null
+    announce('Session reset')
+    setSessionEpoch((current) => current + 1)
   }, [announce])
 
   const openDossier = useCallback(
@@ -312,16 +328,10 @@ export function useSession({
         }
 
         case 'clear':
-          clear()
+          reset()
           return
 
         case 'boot':
-          appendOutput(
-            command,
-            ['boot sequence replay · esc to skip'],
-            COMMAND_SUMMARIES.boot,
-            'muted',
-          )
           announce('Replaying boot sequence')
           replayBoot()
           return
@@ -353,9 +363,9 @@ export function useSession({
       announce,
       appendEntry,
       appendOutput,
-      clear,
       openDossier,
       replayBoot,
+      reset,
     ],
   )
 
@@ -367,8 +377,9 @@ export function useSession({
     history,
     activeView,
     live,
+    sessionEpoch,
     run,
-    clear,
+    reset,
     openDossier,
     noteDossierClosed,
     reportUnknownPath,

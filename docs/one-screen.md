@@ -139,7 +139,7 @@ stay dense and readable with no clipping.
 | `contact` | `connect` | Email / GitHub / CapMatch live |
 | `help` | `?` | Command index |
 | `open <project>` | — | Opens a project dossier (valid ids: `capmatch`, `retrorepo`) |
-| `clear` | `cls` | Empties the log to a single dim line |
+| `clear` | `cls` | Resets the log to a single `whoami` entry |
 | `boot` | — | Replays the boot overlay |
 | `date` | — | Live local date/time |
 | `pwd` | — | `~/portfolio (one screen, no scroll)` |
@@ -309,7 +309,9 @@ hand-edited `location`.
 - Total boot: **1450ms** (power 120, five POST lines from 140ms at 60ms each,
   progress 6 steps at 35ms from 900ms, ready at 1180, collapse at 1300 for 150).
   Any key, click or the `skip [esc]` button ends it immediately. `?boot=1` replays without persisting; otherwise once per
-  tab via `sessionStorage` as today.
+  tab via `sessionStorage` as today. However a boot ends — natural completion,
+  key, click or skip — the console resets to a clean `whoami` session; a
+  dossier that is open stays open while only the log behind it resets.
 - Boot overlay keeps the current look but must itself fit without scroll:
   its console block is centred with `max-height: 100%` and the log is capped to
   five lines; on screens shorter than 520px, the overlay header/footer drop to

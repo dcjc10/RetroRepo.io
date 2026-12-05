@@ -87,7 +87,7 @@ export function SessionWindow({ session, dossierOpen }: SessionWindowProps) {
           <button
             type="button"
             className="ws-titlebar-btn"
-            onClick={session.clear}
+            onClick={session.reset}
           >
             clear <span aria-hidden="true">⌃L</span>
           </button>
@@ -130,7 +130,7 @@ export function SessionWindow({ session, dossierOpen }: SessionWindowProps) {
                     <button
                       type="button"
                       className="ws-earlier-clear"
-                      onClick={session.clear}
+                      onClick={session.reset}
                     >
                       clear
                     </button>
@@ -139,17 +139,14 @@ export function SessionWindow({ session, dossierOpen }: SessionWindowProps) {
               </div>
             ) : null}
           </>
-        ) : (
-          <p className="ws-empty">
-            session cleared · type a command
-          </p>
-        )}
+        ) : null}
       </div>
 
       <CommandPrompt
         history={session.history}
+        sessionEpoch={session.sessionEpoch}
         onRun={session.run}
-        onClearLog={session.clear}
+        onClearLog={session.reset}
         enabled={!dossierOpen}
       />
     </div>

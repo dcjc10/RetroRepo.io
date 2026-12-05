@@ -31,7 +31,7 @@ page scrollbar.
   `contact`, `help` — are always visible and clickable. On desktop the keys
   `1`–`6` run the same commands when focus is not in a field or control.
 - **Prompt.** A real single-line input, with `Enter` to run, `Esc` to clear,
-  `ArrowUp`/`ArrowDown` for history, and `Ctrl+L` to clear the log. Typing a
+  `ArrowUp`/`ArrowDown` for history, and `Ctrl+L` to reset the session. Typing a
   printable character while focus is on the page body moves focus to the prompt
   and appends it. There is no autofocus.
 - **Commands and eggs.** Input is trimmed, case-insensitive and argv-split on
@@ -41,8 +41,10 @@ page scrollbar.
   answer with their in-character refusals rather than doing anything.
 - **Boot.** A 1.45s POST plays once per browser tab (`sessionStorage`). It is
   skipped immediately by any key, any click, the `skip [esc]` button or Escape,
-  and the dismissing input cannot also run a command. `?boot=1` replays it
-  without persisting; the `boot` command replays it in-session.
+  and the dismissing input cannot also run a command. However a boot ends —
+  natural completion or a skip — the console resets to a clean `whoami`
+  session. `?boot=1` replays it without persisting; the `boot` command replays
+  it in-session.
 - **Dossiers.** `about` opens the About dossier; `open capmatch` or
   `open retrorepo` opens a project dossier, as does clicking a project row.
   The dossier is a modal window over the console with focus trapped inside.
@@ -62,7 +64,7 @@ page scrollbar.
 | `contact` | `connect` | Email / GitHub / CapMatch live |
 | `help` | `?` | Command index |
 | `open <project>` | — | Project dossier (`capmatch`, `retrorepo`) |
-| `clear` | `cls` | Empties the log |
+| `clear` | `cls` | Resets to `whoami` |
 | `boot` | — | Replays the boot sequence |
 | `date` | — | Live local date/time |
 | `pwd` | — | `~/portfolio (one screen, no scroll)` |

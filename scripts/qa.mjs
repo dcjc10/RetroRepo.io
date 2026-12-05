@@ -319,10 +319,13 @@ async function runKeyboard(page, baseUrl, viewport, run) {
     const unknownText = (await textOf(page, SEL.log)) || ''
     if (!/command not found/i.test(unknownText) || !/help/i.test(unknownText)) addFailure(current, run, viewport, 'unknown command gave no guidance', unknownText.replace(/\s+/g, ' ').slice(0, 140))
 
-    // clear resets the log to the empty-session line.
+    // clear resets the log to a single whoami session.
     await page.keyboard.type('clear', { delay: 5 }); await page.keyboard.press('Enter'); await sleep(200)
     const clearedLog = (await textOf(page, SEL.log)) || ''
-    if (!/session cleared/i.test(clearedLog)) addFailure(current, run, viewport, 'clear did not reset the log', clearedLog.replace(/\s+/g, ' ').slice(0, 140))
+    const clearedEntries = await countOf(page, SEL.logEntry)
+    if (!/jaycee/i.test(clearedLog)) addFailure(current, run, viewport, 'clear did not reset to whoami', clearedLog.replace(/\s+/g, ' ').slice(0, 140))
+    if (clearedEntries !== 1) addFailure(current, run, viewport, 'clear left the wrong log length', `${clearedEntries} [data-testid="log-entry"] after clear`)
+    if (/session cleared/i.test(clearedLog)) addFailure(current, run, viewport, 'clear left the old empty-session line', clearedLog.replace(/\s+/g, ' ').slice(0, 140))
 
     // An unknown route reports a mounted-module error inside the console.
     await page.goto(new URL('nope', baseUrl).href, { waitUntil: 'domcontentloaded', timeout: STEP_TIMEOUT })
@@ -370,6 +373,28 @@ async function runViewport(browser, baseUrl, run, config) {
           if (leaked) addFailure(bootState, run, viewport, 'boot keydown leaked into the prompt', JSON.stringify(leaked))
           const bootEntries = await countOf(page, SEL.logEntry)
           if (bootEntries !== 1) addFailure(bootState, run, viewport, 'boot keydown ran a command', `${bootEntries} log entries after boot`)
+
+          // Reboot from the title bar: the overlay replays and, when it ends,
+          // the log resets to one whoami entry with no boot replay entry.
+          await page.click('[data-cmd="projects"]')
+          await sleep(300)
+          const rebootHandle = await page.evaluateHandle(() =>
+            Array.from(document.querySelectorAll('button')).find((el) => (el.textContent || '').trim().toLowerCase() === 'reboot') ?? null,
+          )
+          const rebootButton = rebootHandle.asElement()
+          if (!rebootButton) {
+            addFailure(bootState, run, viewport, 'title-bar reboot button missing', 'no button labelled "reboot"')
+          } else {
+            await rebootButton.click()
+            await page.waitForSelector(SEL.bootSkip, { visible: true, timeout: STEP_TIMEOUT })
+            await page.click(SEL.bootSkip)
+            await sleep(400)
+          }
+          const resetEntries = await countOf(page, SEL.logEntry)
+          const resetLog = (await textOf(page, SEL.log)) || ''
+          if (resetEntries !== 1) addFailure(bootState, run, viewport, 'reboot did not leave one log entry', `${resetEntries} log entries after reboot`)
+          if (!/jaycee/i.test(resetLog)) addFailure(bootState, run, viewport, 'reboot did not reset to whoami', resetLog.replace(/\s+/g, ' ').slice(0, 140))
+          if (/boot sequence replay/i.test(resetLog)) addFailure(bootState, run, viewport, 'reboot left a boot replay entry', resetLog.replace(/\s+/g, ' ').slice(0, 140))
 
           // Replay with the command, dismiss with a click, then use the console
           // immediately: the dismissing gesture must not eat the next click.

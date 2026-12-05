@@ -23,6 +23,12 @@ type BootGateProps = {
    * timing itself is untouched.
    */
   replayToken?: number
+  /**
+   * Fired once each time the overlay transitions from active to inactive,
+   * however that happens (natural completion, key, click or skip). Boots that
+   * are remembered and never start do not fire it.
+   */
+  onFinish?: () => void
 }
 
 /**
@@ -31,7 +37,11 @@ type BootGateProps = {
  * driven by one clock derived from elapsed time, so StrictMode's double effect
  * setup resumes the same timeline instead of restarting it.
  */
-export function BootGate({ children, replayToken = 0 }: BootGateProps) {
+export function BootGate({
+  children,
+  replayToken = 0,
+  onFinish,
+}: BootGateProps) {
   const reducedMotion = usePrefersReducedMotion()
   const [plan] = useState(readBootPlan)
   const [active, setActive] = useState(plan.run)
@@ -40,6 +50,22 @@ export function BootGate({ children, replayToken = 0 }: BootGateProps) {
   const startedAt = useRef<number | null>(null)
   const lastFrame = useRef<BootFrame>(INITIAL_BOOT_FRAME)
   const lastReplayToken = useRef(replayToken)
+  const onFinishRef = useRef(onFinish)
+  const wasActive = useRef(active)
+
+  // Keep the latest callback without making the transition effect re-run.
+  useEffect(() => {
+    onFinishRef.current = onFinish
+  }, [onFinish])
+
+  // Fire exactly once on the true -> false edge, including skips and replays.
+  useEffect(() => {
+    if (wasActive.current && !active) {
+      onFinishRef.current?.()
+    }
+
+    wasActive.current = active
+  }, [active])
 
   const running = active && !reducedMotion
 

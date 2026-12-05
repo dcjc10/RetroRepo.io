@@ -102,13 +102,13 @@ export const COMMANDS: readonly CommandSpec[] = [
   {
     name: 'clear',
     aliases: ['cls'],
-    summary: 'cleared',
-    description: 'empty the log',
+    summary: 'reset to whoami',
+    description: 'reset to whoami',
   },
   {
     name: 'boot',
     aliases: [],
-    summary: 'boot sequence',
+    summary: 'replay startup',
     description: 'replay startup',
   },
   {
@@ -217,7 +217,7 @@ export const HELP_COLUMNS: readonly (readonly HelpRow[])[] = [
     { command: 'aliases', description: 'ls · skills · connect · cls · ?' },
   ],
   [
-    { command: 'clear', description: 'empty the log · alias cls' },
+    { command: 'clear', description: 'reset to whoami · alias cls' },
     { command: 'boot', description: 'replay startup' },
     { command: 'date', description: 'local date & time' },
     { command: 'pwd', description: 'current mount' },

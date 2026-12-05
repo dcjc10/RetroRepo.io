@@ -70,7 +70,7 @@ export default function App() {
 
   const pathname = location.pathname
   const isKnownRoute = pathname === '/' || dossierTarget !== null
-  const { reportUnknownPath, clearUnknownPath } = session
+  const { reportUnknownPath, clearUnknownPath, sessionEpoch } = session
 
   useEffect(() => {
     if (isKnownRoute) {
@@ -79,7 +79,9 @@ export default function App() {
     }
 
     reportUnknownPath(pathname)
-  }, [clearUnknownPath, isKnownRoute, pathname, reportUnknownPath])
+    // A boot that finishes resets the log (and the de-dup ref), so re-assert
+    // the route error afterwards: the unknown path is still the current state.
+  }, [clearUnknownPath, isKnownRoute, pathname, reportUnknownPath, sessionEpoch])
 
   const { noteDossierClosed } = session
   const previousDossier = useRef<DossierTarget | null>(null)
@@ -100,7 +102,7 @@ export default function App() {
   }, [navigate])
 
   return (
-    <BootGate replayToken={bootToken}>
+    <BootGate replayToken={bootToken} onFinish={session.reset}>
       <Workstation session={session} dossierOpen={dossierTarget !== null} />
 
       {dossierTarget ? (
