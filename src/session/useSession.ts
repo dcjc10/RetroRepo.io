@@ -31,8 +31,11 @@ export type Session = {
   live: { id: number; message: string }
   /** Bumped on every reset so consumers can drop transient input state. */
   sessionEpoch: number
+  /** Bumped when the prompt should drop its text (reset or a deck hotkey). */
+  promptEpoch: number
   run: (raw: string) => void
   reset: () => void
+  clearPrompt: () => void
   openDossier: (target: DossierTarget) => void
   noteDossierClosed: (target: DossierTarget) => void
   reportUnknownPath: (path: string) => void
@@ -86,6 +89,12 @@ export function useSession({
   const [history, setHistory] = useState<string[]>([])
   const [live, setLive] = useState({ id: 0, message: '' })
   const [sessionEpoch, setSessionEpoch] = useState(0)
+  const [promptEpoch, setPromptEpoch] = useState(0)
+
+  /** Drops whatever the prompt holds without touching the log. */
+  const clearPrompt = useCallback(() => {
+    setPromptEpoch((current) => current + 1)
+  }, [])
 
   const announce = useCallback((message: string) => {
     setLive((current) => ({ id: current.id + 1, message }))
@@ -124,6 +133,7 @@ export function useSession({
     lastUnknownRef.current = null
     announce('Session reset')
     setSessionEpoch((current) => current + 1)
+    setPromptEpoch((current) => current + 1)
   }, [announce])
 
   const openDossier = useCallback(
@@ -378,8 +388,10 @@ export function useSession({
     activeView,
     live,
     sessionEpoch,
+    promptEpoch,
     run,
     reset,
+    clearPrompt,
     openDossier,
     noteDossierClosed,
     reportUnknownPath,

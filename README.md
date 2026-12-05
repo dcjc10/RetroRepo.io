@@ -29,12 +29,13 @@ page scrollbar.
   screens and one on short screens; older history becomes `… n earlier · clear`.
 - **Command deck.** Six keycaps — `whoami`, `projects`, `stack`, `timeline`,
   `contact`, `help` — are always visible and clickable. On desktop the keys
-  `1`–`6` run the same commands from anywhere except a text field, including
-  after clicking a deck button.
+  `1`–`6` run the same commands from anywhere, including after clicking a deck
+  button and while the prompt is focused. Digits are reserved for the deck.
 - **Prompt.** A real single-line input, with `Enter` to run, `Esc` to clear,
   `ArrowUp`/`ArrowDown` for history, and `Ctrl+L` to reset the session. Typing a
   printable character while focus is on the page body moves focus to the prompt
-  and appends it. There is no autofocus.
+  and appends it; `1`–`6` are the exception and always run the deck. There is
+  no autofocus.
 - **Commands and eggs.** Input is trimmed, case-insensitive and argv-split on
   whitespace. Unknown input becomes a `command not found` entry with a
   `try: help` hint and, when a command is within edit distance 2, a

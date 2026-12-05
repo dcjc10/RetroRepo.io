@@ -144,7 +144,7 @@ export function SessionWindow({ session, dossierOpen }: SessionWindowProps) {
 
       <CommandPrompt
         history={session.history}
-        sessionEpoch={session.sessionEpoch}
+        promptEpoch={session.promptEpoch}
         onRun={session.run}
         onClearLog={session.reset}
         enabled={!dossierOpen}

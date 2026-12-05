@@ -293,7 +293,7 @@ async function runDossiers(page, viewport, run) {
 }
 async function runKeyboard(page, baseUrl, viewport, run) {
   const state = await inState(run, viewport, 'keyboard', async (current) => {
-    const prompt = await page.$(SEL.prompt)
+    let prompt = await page.$(SEL.prompt)
     if (!prompt) { current.skipped = 'prompt missing'; return }
     current.ran = true
 
@@ -309,12 +309,26 @@ async function runKeyboard(page, baseUrl, viewport, run) {
     if ((await page.$eval('[data-cmd="stack"]', (el) => el.getAttribute('aria-current')).catch(() => null)) !== 'true') {
       addFailure(current, run, viewport, '1-6 failed from a focused button', 'pressing 3 after clicking whoami did not activate stack')
     }
+    // The prompt does not own 1-6: with an empty field the shortcut still runs.
     await prompt.click()
-    await page.keyboard.press('4'); await sleep(100)
-    const typedDigit = await page.$eval(SEL.prompt, (el) => el.value).catch(() => null)
-    if (typedDigit !== '4') addFailure(current, run, viewport, 'digit did not type in the prompt', `value ${JSON.stringify(typedDigit)}`)
-    await page.keyboard.press('Escape')
+    await page.keyboard.press('4'); await sleep(250)
+    if ((await page.$eval('[data-cmd="timeline"]', (el) => el.getAttribute('aria-current')).catch(() => null)) !== 'true') {
+      addFailure(current, run, viewport, '1-6 failed from the prompt', 'pressing 4 in the prompt did not activate timeline')
+    }
+    const promptValue = await page.$eval(SEL.prompt, (el) => el.value).catch(() => null)
+    if (promptValue !== '') addFailure(current, run, viewport, 'digit leaked into the prompt', `value ${JSON.stringify(promptValue)}`)
 
+    // With text in the field the same shortcut wins and the text is dropped.
+    await page.keyboard.type('pro', { delay: 10 })
+    await page.keyboard.press('5'); await sleep(250)
+    if ((await page.$eval('[data-cmd="contact"]', (el) => el.getAttribute('aria-current')).catch(() => null)) !== 'true') {
+      addFailure(current, run, viewport, '1-6 failed from a filled prompt', 'pressing 5 with text did not activate contact')
+    }
+    const promptAfterHotkey = await page.$eval(SEL.prompt, (el) => el.value).catch(() => null)
+    if (promptAfterHotkey !== '') addFailure(current, run, viewport, 'hotkey did not clear the prompt text', `value ${JSON.stringify(promptAfterHotkey)}`)
+
+    prompt = await page.$(SEL.prompt)
+    if (!prompt) { current.skipped = 'prompt missing after hotkey'; return }
     await prompt.click()
     await page.evaluate((selector) => {
       const input = document.querySelector(selector)

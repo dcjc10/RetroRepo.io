@@ -85,7 +85,9 @@ border/text). Captions use uppercase 10px tracking .14em.
 `data-testid="prompt-input"`. Enter runs, Esc clears (or closes a dossier),
 ArrowUp/ArrowDown recall history, Tab moves focus normally. Typing any
 printable character while focus is on the page body focuses the input and
-appends the character. Do not autofocus on load (mobile keyboards).
+appends the character. The one exception is `1`–`6`: those always run the deck,
+from the page or the focused prompt, and a half-typed prompt is cleared when a
+hotkey wins. Do not autofocus on load (mobile keyboards).
 
 ## 2b. Composition (added after first visual review)
 
@@ -110,8 +112,9 @@ console is a stage; every view has to own its pane.
   status facts sit in a second zone; metrics and actions form the footer strip.
 - **Right rail** (≥1180px): 236px, separated by a vertical hairline, always
   visible, no scrolling. Blocks, top to bottom: `SESSION` (user, shell, tty,
-  live local time, entry count, current view), `KEYMAP` (1–6 run outside text
-  fields, ↵ run, ↑↓ history, esc clear/close, ctrl+L clear log), `BUILD` (React 19 · Vite,
+  live local time, entry count, current view), `KEYMAP` (1–6 run from anywhere
+  including the prompt, ↵ run, ↑↓ history, esc clear/close, ctrl+L clear log),
+  `BUILD` (React 19 · Vite,
   static, no tracking), and a bottom serial strip `RR-0414 / CRT-01`. Labels
   9px uppercase muted, values 10–11px. Hidden below 1180px; the layout must be
   identical in spirit without it.

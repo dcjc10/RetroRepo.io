@@ -14,9 +14,9 @@ type WorkstationProps = {
 }
 
 /**
- * Only a real text field owns the number keys. Buttons and links do not: after
- * clicking a deck command the button keeps focus, and the shortcuts must still
- * work from there.
+ * Buttons and links do not own the number keys: after clicking a deck command
+ * the button keeps focus, and the shortcuts must still work from there. Real
+ * text entries do own them, except the prompt, where 1-6 always run the deck.
  */
 function isTextEntry(target: EventTarget | null): boolean {
   if (!(target instanceof Element)) {
@@ -32,17 +32,24 @@ function isTextEntry(target: EventTarget | null): boolean {
   return target instanceof HTMLElement && target.isContentEditable
 }
 
+function isPromptInput(target: EventTarget | null): target is HTMLInputElement {
+  return (
+    target instanceof HTMLInputElement &&
+    target.dataset.testid === 'prompt-input'
+  )
+}
+
 /**
  * The complete workstation shell: one fixed frame, one console, one flexible
  * log row, and a right rail on wide screens. Rendered once from App so route
  * changes only mount the dossier.
  */
 export function Workstation({ session, dossierOpen }: WorkstationProps) {
-  const { run } = session
+  const { run, clearPrompt } = session
 
-  // 1–6 run the deck while the page (not a field or control) has focus.
-  // Capture phase keeps the prompt's printable-character handler from also
-  // appending the digit.
+  // 1–6 run the deck from anywhere except boot or an open dossier, including
+  // while the prompt is focused. Capture phase and preventDefault keep the
+  // digit out of the prompt; a half-typed value is cleared with it.
   useEffect(() => {
     if (dossierOpen) {
       return
@@ -71,7 +78,9 @@ export function Workstation({ session, dossierOpen }: WorkstationProps) {
         return
       }
 
-      if (isTextEntry(event.target)) {
+      const prompt = isPromptInput(event.target) ? event.target : null
+
+      if (isTextEntry(event.target) && !prompt) {
         return
       }
 
@@ -81,14 +90,20 @@ export function Workstation({ session, dossierOpen }: WorkstationProps) {
         return
       }
 
+      const promptHadText = prompt !== null && prompt.value !== ''
+
       event.preventDefault()
       run(command)
+
+      if (promptHadText) {
+        clearPrompt()
+      }
     }
 
     document.addEventListener('keydown', onKeyDown, true)
 
     return () => document.removeEventListener('keydown', onKeyDown, true)
-  }, [dossierOpen, run])
+  }, [clearPrompt, dossierOpen, run])
 
   return (
     <div

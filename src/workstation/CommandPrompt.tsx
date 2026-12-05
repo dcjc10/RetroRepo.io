@@ -3,8 +3,8 @@ import type { KeyboardEvent as ReactKeyboardEvent } from 'react'
 
 type CommandPromptProps = {
   history: readonly string[]
-  /** Increments on every session reset; clears the field without focusing it. */
-  sessionEpoch: number
+  /** Increments when the field should drop its text without taking focus. */
+  promptEpoch: number
   onRun: (command: string) => void
   onClearLog: () => void
   /** False while a dossier owns focus; disables the page-wide typing shortcut. */
@@ -15,12 +15,12 @@ type CommandPromptProps = {
  * Real single-line prompt. Typing anywhere on the page (when no overlay is
  * open) focuses it and appends the character. No autofocus on load.
  *
- * The field is keyed on the session epoch: a reset remounts it, which drops a
- * half-typed value, the recall cursor and the draft without focusing the input
- * and without an effect that writes state.
+ * The field is keyed on the prompt epoch: a reset or a deck hotkey remounts it,
+ * which drops a half-typed value, the recall cursor and the draft without
+ * focusing the input and without an effect that writes state.
  */
 export function CommandPrompt(props: CommandPromptProps) {
-  return <PromptField key={props.sessionEpoch} {...props} />
+  return <PromptField key={props.promptEpoch} {...props} />
 }
 
 function PromptField({
@@ -28,7 +28,7 @@ function PromptField({
   onRun,
   onClearLog,
   enabled,
-}: Omit<CommandPromptProps, 'sessionEpoch'>) {
+}: Omit<CommandPromptProps, 'promptEpoch'>) {
   const inputRef = useRef<HTMLInputElement>(null)
   const historyIndex = useRef<number | null>(null)
   const draft = useRef('')
