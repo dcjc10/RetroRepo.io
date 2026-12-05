@@ -322,6 +322,8 @@ hand-edited `location`.
 ## 8. Accessibility and motion
 
 - Visible focus everywhere: the existing 2px accent outline with 2px offset.
+  The prompt input is the one exception: no orange box while typing, just a
+  neutral hairline across the prompt row (`:focus-within`).
 - Landmarks: one `<main>`, the console is a labelled region, the dossier is a
   dialog. The log container is `role="log"` with `aria-live="off"`; a
   visually-hidden `role="status"` line announces `Ran whoami` / `Opened

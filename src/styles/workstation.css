@@ -516,6 +516,16 @@ body {
   outline-offset: -4px;
 }
 
+/* No orange box around the input. Focus stays visible as a neutral hairline
+   across the prompt row, which is quieter than an inset rectangle. */
+.ws-prompt-input:focus-visible {
+  outline: none;
+}
+
+.ws-prompt:focus-within {
+  border-top-color: var(--color-hint);
+}
+
 .ws-prompt-input::placeholder {
   color: var(--color-muted);
   opacity: 0.55;
