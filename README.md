@@ -88,10 +88,10 @@ deployment that cannot own a root `404.html` can opt into `HashRouter` with
 
 ## Accessibility and motion
 
-- Visible 2px orange focus rings (the prompt input is the exception: focus is a
-  neutral hairline across the row, not an orange box), one `<main>`, a labelled
-  console region, a labelled `role="log"`, and a visually-hidden live status
-  line.
+- Visible 2px orange focus rings (the prompt input is the exception: it has no
+  focus ring or focus line, and the caret is the cue while it is active), one
+  `<main>`, a labelled console region, a labelled `role="log"`, and a
+  visually-hidden live status line.
 - The console is fully keyboard operable; the dossier traps Tab, handles
   Left/Right/Home/End paging, and restores focus on close.
 - Motion is intentional and always plays, even when the OS reports

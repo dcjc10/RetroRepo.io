@@ -516,14 +516,10 @@ body {
   outline-offset: -4px;
 }
 
-/* No orange box around the input. Focus stays visible as a neutral hairline
-   across the prompt row, which is quieter than an inset rectangle. */
+/* No focus box and no focus line: the caret is the only cue while the prompt
+   is active. The row keeps its normal hairline in every state. */
 .ws-prompt-input:focus-visible {
   outline: none;
-}
-
-.ws-prompt:focus-within {
-  border-top-color: var(--color-hint);
 }
 
 .ws-prompt-input::placeholder {
