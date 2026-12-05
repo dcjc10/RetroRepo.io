@@ -87,6 +87,47 @@ ArrowUp/ArrowDown recall history, Tab moves focus normally. Typing any
 printable character while focus is on the page body focuses the input and
 appends the character. Do not autofocus on load (mobile keyboards).
 
+## 2b. Composition (added after first visual review)
+
+The first shell pass was geometrically correct but composed like a webpage:
+output printed at the top and the lower half of the console sat empty. The
+console is a stage; every view has to own its pane.
+
+- **Frame.** The console is `max-width: 1440px` and centred; on wider windows
+  the charcoal bezel is visible at the sides. Its height is the viewport minus
+  the inset.
+- **Measure.** Inside the console, content columns cap at `104ch`; a view never
+  stretches a table or a sentence across 1400px. Emphasis comes from structure,
+  not width.
+- **Three-zone stage.** The expanded entry is laid out as header / body /
+  footer. When the entry area is at least 420px tall, the zones use
+  `justify-content: space-between` and the footer sits on a hairline at the
+  bottom of the pane; below that height it collapses to a normal top-aligned
+  stack. No view may leave the bottom 40% of a ≥800px-tall screen empty.
+- **Identity is the hero.** `whoami` is the one unmissable moment: the name in
+  the display face at `clamp(1.75rem, 4.2vw, 3.5rem)`, uppercase, tight
+  tracking, a short accent rule under it. Everything else stays small. The
+  status facts sit in a second zone; metrics and actions form the footer strip.
+- **Right rail** (≥1180px): 236px, separated by a vertical hairline, always
+  visible, no scrolling. Blocks, top to bottom: `SESSION` (user, shell, tty,
+  live local time, entry count, current view), `KEYMAP` (1–6 run, ↵ run, ↑↓
+  history, esc clear/close, ctrl+L clear log), `BUILD` (React 19 · Vite,
+  static, no tracking), and a bottom serial strip `RR-0414 / CRT-01`. Labels
+  9px uppercase muted, values 10–11px. Hidden below 1180px; the layout must be
+  identical in spirit without it.
+- **Chrome** shows the literal shell prompt `dcjc10@retrorepo:~$` in lowercase
+  monospace (not the uppercase label style); badges (`RR-0414 // CRT-01`,
+  `ONLINE`) stay uppercase. Title-bar actions read `clear ⌃L` and `reboot`.
+- **Row affordance.** Clickable rows get a real hover state (panel fill +
+  2px accent left bar) and a trailing `›`; external links use `↗`.
+- **Deck.** Six keycaps, equal columns, ≥44px tall on touch; desktop shows the
+  hotkey number (`1`–`6`) at the left of each cap.
+
+Acceptance for this section is visual: at 1440×900 the `whoami`, `projects` and
+`help` screens must look composed to the bottom of the console, with no dead
+band larger than roughly a third of the entry area; at 390×844 the same views
+stay dense and readable with no clipping.
+
 ## 3. Command table
 
 | Command | Aliases | What it shows |
