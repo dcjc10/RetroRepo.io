@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-import { useEscapeKey, usePrefersReducedMotion } from '@/hooks'
+import { usePrefersReducedMotion } from '@/hooks'
 
 import { BootOverlay } from './BootOverlay'
 import {
@@ -40,6 +40,10 @@ export function BootGate({ children, replayToken = 0 }: BootGateProps) {
   const startedAt = useRef<number | null>(null)
   const lastFrame = useRef<BootFrame>(INITIAL_BOOT_FRAME)
   const lastReplayToken = useRef(replayToken)
+  const clickGuard = useRef<{
+    handler: (event: MouseEvent) => void
+    timer: number
+  } | null>(null)
 
   const running = active && !reducedMotion
 
@@ -51,7 +55,65 @@ export function BootGate({ children, replayToken = 0 }: BootGateProps) {
     setActive(false)
   }, [plan.persist])
 
-  useEscapeKey(finish, running)
+  const clearClickGuard = useCallback(() => {
+    const guard = clickGuard.current
+
+    if (!guard) {
+      return
+    }
+
+    clickGuard.current = null
+    document.removeEventListener('click', guard.handler, true)
+    window.clearTimeout(guard.timer)
+  }, [])
+
+  // A pointerdown dismisses the overlay, but the browser still dispatches a
+  // click afterwards at the same coordinates. Swallow that one click so the
+  // input that ended boot cannot also press a deck button underneath it.
+  const swallowNextClick = useCallback(() => {
+    if (clickGuard.current) {
+      return
+    }
+
+    const handler = (event: MouseEvent) => {
+      event.preventDefault()
+      event.stopImmediatePropagation()
+      clearClickGuard()
+    }
+
+    const timer = window.setTimeout(clearClickGuard, 700)
+    clickGuard.current = { handler, timer }
+    document.addEventListener('click', handler, true)
+  }, [clearClickGuard])
+
+  useEffect(() => clearClickGuard, [clearClickGuard])
+
+  useEffect(() => {
+    if (!running) {
+      return
+    }
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      event.preventDefault()
+      event.stopImmediatePropagation()
+      finish()
+    }
+
+    const onPointerDown = (event: PointerEvent) => {
+      event.preventDefault()
+      event.stopImmediatePropagation()
+      swallowNextClick()
+      finish()
+    }
+
+    document.addEventListener('keydown', onKeyDown, true)
+    document.addEventListener('pointerdown', onPointerDown, true)
+
+    return () => {
+      document.removeEventListener('keydown', onKeyDown, true)
+      document.removeEventListener('pointerdown', onPointerDown, true)
+    }
+  }, [finish, running, swallowNextClick])
 
   useEffect(() => {
     if (replayToken === lastReplayToken.current) {

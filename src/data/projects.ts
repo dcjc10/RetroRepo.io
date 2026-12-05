@@ -1,7 +1,7 @@
 import type { Project } from './types'
 
 /**
- * Project records feed the future full-screen documentation views.
+ * Project records feed the console views and the dossier window.
  *
  * Facts are carried over from the previous portfolio (JayceeDelaCruz.io) and
  * the verified brief for this build. Do not embellish: unknown years stay null,
@@ -117,14 +117,13 @@ export const retrorepo = {
   status: 'in progress',
   year: 2026,
   summary:
-    'An industrial-retro developer workstation built with React 19, Vite, TypeScript, Tailwind CSS v4, and Motion. It deploys as a static site to GitHub Pages through GitHub Actions and is designed around terminal-inspired interactions: a boot sequence, a file-explorer projects view, and ASCII architecture diagrams.',
+    'An industrial-retro developer workstation built with React 19, Vite, TypeScript, Tailwind CSS v4, and React Router. It deploys as a static site to GitHub Pages through GitHub Actions and is designed around one fixed screen: a boot sequence, a command deck, a session log that collapses earlier entries, and a framed dossier window whose tabs paginate to fit without page scroll.',
   stack: [
     'React 19',
     'Vite',
     'TypeScript',
     'Tailwind CSS v4',
-    'Motion',
-    'Lucide React',
+    'React Router',
   ],
   links: {
     live: null,
@@ -135,17 +134,18 @@ export const retrorepo = {
   objectives: [
     "Present Jaycee's work as a developer workstation rather than a conventional marketing page.",
     'Keep the runtime static and self-contained: no analytics and no external runtime requests.',
-    'Document each project in a full-screen, documentation-shaped view rather than a teaser card.',
+    'Move long-form project documentation into a framed dossier window with tabs and auto-paginated pages that each fit the frame, rather than a scrolling page.',
     'Ship through GitHub Actions to GitHub Pages with deep links resolving to the SPA.',
-    'Respect reduced motion, visible keyboard focus, and legible print output.',
+    'Keep the console keyboard operable with visible focus while motion always plays; every command is a real button and boot remains skippable.',
   ],
   features: [
-    'React 19, Vite, strict TypeScript, Tailwind CSS v4, and Motion.',
+    'React 19, Vite, strict TypeScript, Tailwind CSS v4, and React Router.',
     'Industrial-retro design system: charcoal panels, hairlines, CRT textures, and an orange signal accent.',
     'Self-hosted JetBrains Mono and IBM Plex Mono; zero external font or CDN requests.',
-    'Terminal-inspired interactions, a boot sequence, file-explorer project navigation, and ASCII architecture diagrams.',
+    'One fixed screen with a terminal, a six-key command deck, a real prompt, and a session log that expands the newest entry and collapses the rest.',
+    'Long-form content opens in a dossier window with tabbed, auto-paginated pages; ASCII diagrams stay schematics rather than fake screenshots.',
+    'A 1.45s POST boot sequence with CRT layers, skippable by any key, pointer press, the skip button, or Escape.',
     'Static SPA deployment with a dist/404.html fallback for deep links.',
-    'Motion and print rules built into the global stylesheet.',
   ],
   challenges: [
     {
@@ -164,6 +164,12 @@ export const retrorepo = {
       solution:
         'Texture opacity stays at 5% or below, focus rings remain visible, and motion always plays regardless of the OS preference.',
     },
+    {
+      challenge:
+        'A fixed one-screen console cannot hold long project documentation without scrolling.',
+      solution:
+        'Long content moves into a dossier window that measures its blocks and paginates them to fit the frame; the console collapses earlier entries instead of growing a scrollbar.',
+    },
   ],
   screenshots: [],
   diagram: `Browser (BrowserRouter under /RetroRepo.io)
@@ -175,7 +181,7 @@ GitHub Pages: index.html + 404.html SPA fallback
 Vite build: dist/ HTML, hashed CSS, JS, self-hosted woff2
         |
         v
-src/data/* (typed const content) ---> workstation UI`,
+src/data/* (typed const content) ---> console + dossier window`,
   externalLinks: [
     {
       label: 'Source repository',
@@ -186,6 +192,7 @@ src/data/* (typed const content) ---> workstation UI`,
     'All content is typed and authored under src/data; there is no database or CMS.',
     'Vite base is /RetroRepo.io/ and the router basename strips the trailing slash.',
     'The postbuild copy of index.html to 404.html keeps deep links inside the SPA.',
+    'The console never scrolls: the newest entry fills the log, older entries collapse to rows, and the dossier paginator keeps every page inside its frame.',
     'Fonts are npm packages bundled by Vite, so the built site makes no third-party requests.',
   ],
 } as const satisfies Project

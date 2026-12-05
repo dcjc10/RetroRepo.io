@@ -21,7 +21,7 @@ const SEL = {
   close: '[data-testid="dossier-close"]', prompt: '[data-testid="prompt-input"]', bootSkip: '[data-testid="boot-skip"]',
   statusLive: '[data-testid="status-live"]', scrollGuard: '[data-scroll-guard]', logEntry: '[data-testid="log-entry"]', log: '[data-testid="log"]',
 }
-const VIEWPORTS = [[360, 640, true], [390, 844, true], [430, 932], [768, 1024], [1024, 640], [1280, 800], [1440, 900], [1920, 1080]].map(([width, height, mobile]) => ({ width, height, mobile: Boolean(mobile), name: `${width}x${height}` }))
+const VIEWPORTS = [[360, 640, true], [390, 844, true], [430, 932], [640, 360, true], [768, 1024], [1024, 640], [1280, 800], [1440, 900], [1920, 1080]].map(([width, height, mobile]) => ({ width, height, mobile: Boolean(mobile), name: `${width}x${height}` }))
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8', '.map': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg',
@@ -264,6 +264,23 @@ async function runDossiers(page, viewport, run) {
           }
           const returnedPage = await textOf(page, SEL.page); if (firstPage && returnedPage && returnedPage !== firstPage) addFailure(state, run, viewport, 'prev did not return to page 1', `${returnedPage} != ${firstPage}`)
         }
+        // The dialog must trap Tab in both directions. Checked once per viewport.
+        if (target === targets[0]) {
+          const close = await page.$(SEL.close)
+          if (close) {
+            await close.focus().catch(() => {})
+            let escaped = false
+            for (let step = 0; step < 24 && !escaped; step += 1) {
+              await page.keyboard.press('Tab')
+              escaped = await page.evaluate(() => !document.activeElement?.closest('[data-testid="dossier"]'))
+            }
+            for (let step = 0; step < 8 && !escaped; step += 1) {
+              await page.keyboard.down('Shift'); await page.keyboard.press('Tab'); await page.keyboard.up('Shift')
+              escaped = await page.evaluate(() => !document.activeElement?.closest('[data-testid="dossier"]'))
+            }
+            if (escaped) addFailure(state, run, viewport, 'focus escaped the dossier trap', 'Tab moved focus outside [data-testid="dossier"]')
+          }
+        }
       })
       await closeDossier(page).catch(() => {})
       break
@@ -274,7 +291,7 @@ async function runDossiers(page, viewport, run) {
     }
   }
 }
-async function runKeyboard(page, viewport, run) {
+async function runKeyboard(page, baseUrl, viewport, run) {
   const state = await inState(run, viewport, 'keyboard', async (current) => {
     const prompt = await page.$(SEL.prompt)
     if (!prompt) { current.skipped = 'prompt missing'; return }
@@ -295,6 +312,26 @@ async function runKeyboard(page, viewport, run) {
     await page.keyboard.press('Escape'); await sleep(50)
     const cleared = await page.$eval(SEL.prompt, (el) => el.value).catch(() => null)
     if (cleared !== '') addFailure(current, run, viewport, 'Escape did not clear the prompt', `prompt value: ${JSON.stringify(cleared)}`)
+
+    // Unknown command produces guidance instead of an empty pane.
+    await prompt.click().catch(() => {})
+    await page.keyboard.type('frobnicate', { delay: 5 }); await page.keyboard.press('Enter'); await sleep(200)
+    const unknownText = (await textOf(page, SEL.log)) || ''
+    if (!/command not found/i.test(unknownText) || !/help/i.test(unknownText)) addFailure(current, run, viewport, 'unknown command gave no guidance', unknownText.replace(/\s+/g, ' ').slice(0, 140))
+
+    // clear resets the log to the empty-session line.
+    await page.keyboard.type('clear', { delay: 5 }); await page.keyboard.press('Enter'); await sleep(200)
+    const clearedLog = (await textOf(page, SEL.log)) || ''
+    if (!/session cleared/i.test(clearedLog)) addFailure(current, run, viewport, 'clear did not reset the log', clearedLog.replace(/\s+/g, ' ').slice(0, 140))
+
+    // An unknown route reports a mounted-module error inside the console.
+    await page.goto(new URL('nope', baseUrl).href, { waitUntil: 'domcontentloaded', timeout: STEP_TIMEOUT })
+    await page.waitForSelector(SEL.app, { visible: true, timeout: APP_TIMEOUT }).catch(() => {})
+    if (await page.$(SEL.bootSkip)) await dismissBoot(page)
+    await sleep(400)
+    const routeText = (await textOf(page, SEL.log)) || ''
+    if (!/no module mounted/i.test(routeText)) addFailure(current, run, viewport, 'unknown route showed no error entry', routeText.replace(/\s+/g, ' ').slice(0, 140))
+    await checkLayout(page, current, run, viewport)
   })
   run.keyboard = state.skipped
     ? { viewport: viewport.name, ran: false, skipped: state.skipped }
@@ -313,14 +350,31 @@ async function runViewport(browser, baseUrl, run, config) {
     page.setDefaultTimeout(STEP_TIMEOUT); page.setDefaultNavigationTimeout(STEP_TIMEOUT)
     await page.setViewport({ width: config.width, height: config.height, deviceScaleFactor: 1, ...(config.mobile ? { isMobile: true, hasTouch: true } : {}) })
     trackErrors(page, run, bucket)
+    const bootTest = config.width === 1440 && config.height === 900
+    const bootUrl = bootTest ? `${baseUrl}?boot=1` : baseUrl
     await inState(run, viewport, 'app', async (state) => {
-      await page.goto(baseUrl, { waitUntil: 'domcontentloaded', timeout: STEP_TIMEOUT })
+      await page.goto(bootUrl, { waitUntil: 'domcontentloaded', timeout: STEP_TIMEOUT })
       try { await page.waitForSelector(SEL.app, { visible: true, timeout: APP_TIMEOUT }); viewport.appFound = true }
       catch (err) {
         addFailure(state, run, viewport, 'app not found', `${SEL.app} not visible within ${APP_TIMEOUT}ms (${err.message})`)
         await snap(page, run, viewport, state, `${viewport.name}-app-missing`); return
       }
-      try { await dismissBoot(page) } catch (err) { addFailure(state, run, viewport, 'boot dismissal failed', err.message) }
+      if (bootTest) {
+        await inState(run, viewport, 'boot', async (bootState) => {
+          const skipVisible = await page.$eval(SEL.bootSkip, (el) => el.getBoundingClientRect().width > 0).catch(() => false)
+          if (!skipVisible) addFailure(bootState, run, viewport, 'boot did not run', '?boot=1 produced no visible skip control')
+          await snap(page, run, viewport, bootState, `${viewport.name}-boot`)
+          await page.keyboard.press('x'); await sleep(250)
+          if (await page.$(SEL.bootSkip)) addFailure(bootState, run, viewport, 'boot did not dismiss on keydown', 'skip control is still present after a key press')
+          const leaked = await page.$eval(SEL.prompt, (el) => el.value).catch(() => null)
+          if (leaked) addFailure(bootState, run, viewport, 'boot keydown leaked into the prompt', JSON.stringify(leaked))
+          const bootEntries = await countOf(page, SEL.logEntry)
+          if (bootEntries !== 1) addFailure(bootState, run, viewport, 'boot keydown ran a command', `${bootEntries} log entries after boot`)
+          await checkLayout(page, bootState, run, viewport)
+        })
+      } else {
+        try { await dismissBoot(page) } catch (err) { addFailure(state, run, viewport, 'boot dismissal failed', err.message) }
+      }
       await sleep(400)
       await checkLayout(page, state, run, viewport)
       try { viewport.hooks = await discoverHooks(page) } catch (err) { addFailure(state, run, viewport, 'selector discovery failed', err.message) }
@@ -328,7 +382,7 @@ async function runViewport(browser, baseUrl, run, config) {
     if (viewport.appFound) {
       await runCommands(page, viewport, run, config)
       await runDossiers(page, viewport, run)
-      if (config.width === 1440 && config.height === 900) await runKeyboard(page, viewport, run)
+      if (config.width === 1440 && config.height === 900) await runKeyboard(page, baseUrl, viewport, run)
     } else if (config.width === 1440) run.keyboard = { viewport: viewport.name, ran: false, skipped: 'app not found' }
   } catch (err) {
     const state = newState('viewport')

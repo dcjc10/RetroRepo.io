@@ -5,16 +5,16 @@
 
 /** Absolute offsets from the first painted frame, in milliseconds. */
 export const BOOT_TIMING = {
-  powerOn: 180,
-  postStart: 180,
-  postLineInterval: 85,
-  progressStart: 1100,
-  progressStepDuration: 50,
-  progressSteps: 10,
-  readyStart: 1600,
-  collapseStart: 1900,
-  collapseDuration: 200,
-  total: 2100,
+  powerOn: 120,
+  postStart: 140,
+  postLineInterval: 60,
+  progressStart: 900,
+  progressStepDuration: 35,
+  progressSteps: 6,
+  readyStart: 1180,
+  collapseStart: 1300,
+  collapseDuration: 150,
+  total: 1450,
 } as const
 
 /** Session key used to show the intro once per browser tab. */
@@ -46,12 +46,10 @@ export type BootSegment = {
 
 export type BootLine = readonly BootSegment[]
 
-/** The POST script, kept verbatim so spacing and columns never drift. */
+/** The five-line POST script, kept verbatim so spacing and columns never drift. */
 const POST_SCRIPT = [
-  'RETROREPO BIOS v1.0            [ OK ]',
-  'CPU   JAYCEE.DELACRUZ / IT STUDENT',
+  'RETROREPO BIOS v1.0 · CPU JAYCEE.DELACRUZ',
   'MEM   640K CONVENTIONAL        [ OK ]',
-  'CRT   80x24 PHOSPHOR           [ OK ]',
   'FS    ~/home ~/about ~/projects',
   'CHECK routes / assets          [ OK ]',
   'MOUNT workstation',

@@ -96,7 +96,7 @@ console is a stage; every view has to own its pane.
 - **Frame.** The console is `max-width: 1440px` and centred; on wider windows
   the charcoal bezel is visible at the sides. Its height is the viewport minus
   the inset.
-- **Measure.** Inside the console, content columns cap at `104ch`; a view never
+- **Measure.** Inside the console, content columns cap at `128ch`; a view never
   stretches a table or a sentence across 1400px. Emphasis comes from structure,
   not width.
 - **Three-zone stage.** The expanded entry is laid out as header / body /
@@ -306,9 +306,9 @@ hand-edited `location`.
 
 ## 7. Boot and CRT
 
-- Total boot: **1450ms** (power 140, five POST lines at 70ms, progress 6 steps
-  at 40ms, ready 120, collapse 160). Any key, click or the `skip [esc]` button
-  ends it immediately. `?boot=1` replays without persisting; otherwise once per
+- Total boot: **1450ms** (power 120, five POST lines from 140ms at 60ms each,
+  progress 6 steps at 35ms from 900ms, ready at 1180, collapse at 1300 for 150).
+  Any key, click or the `skip [esc]` button ends it immediately. `?boot=1` replays without persisting; otherwise once per
   tab via `sessionStorage` as today.
 - Boot overlay keeps the current look but must itself fit without scroll:
   its console block is centred with `max-height: 100%` and the log is capped to
@@ -389,8 +389,8 @@ Every content box that must not scroll carries `data-scroll-guard`.
 ## 11. Acceptance gates
 
 1. `npm run build`, `npm run lint`, `npm run typecheck` clean.
-2. QA harness at 360×640, 390×844, 430×932, 768×1024, 1024×640, 1280×800,
-   1440×900, 1920×1080:
+2. QA harness at 360×640, 390×844, 430×932, 640×360, 768×1024, 1024×640,
+   1280×800, 1440×900, 1920×1080:
    - page never scrolls (`scrollHeight/scrollWidth ≤ viewport + 1`) in every state;
    - every `[data-scroll-guard]` has no overflow;
    - no console errors; no layout shift at boot handoff.
