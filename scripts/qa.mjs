@@ -370,6 +370,17 @@ async function runViewport(browser, baseUrl, run, config) {
           if (leaked) addFailure(bootState, run, viewport, 'boot keydown leaked into the prompt', JSON.stringify(leaked))
           const bootEntries = await countOf(page, SEL.logEntry)
           if (bootEntries !== 1) addFailure(bootState, run, viewport, 'boot keydown ran a command', `${bootEntries} log entries after boot`)
+
+          // Replay with the command, dismiss with a click, then use the console
+          // immediately: the dismissing gesture must not eat the next click.
+          await page.click(SEL.prompt)
+          await page.keyboard.type('boot'); await page.keyboard.press('Enter'); await sleep(250)
+          if (!(await page.$(SEL.bootSkip))) addFailure(bootState, run, viewport, 'boot command did not replay', 'no skip control after `boot`')
+          await page.click(SEL.bootSkip)
+          await page.click('[data-cmd="projects"]')
+          await sleep(350)
+          const activeAfterBoot = await page.$eval('[data-cmd="projects"]', (el) => el.getAttribute('aria-current')).catch(() => null)
+          if (activeAfterBoot !== 'true') addFailure(bootState, run, viewport, 'click dismissal ate the next command', `projects aria-current=${JSON.stringify(activeAfterBoot)}`)
           await checkLayout(page, bootState, run, viewport)
         })
       } else {

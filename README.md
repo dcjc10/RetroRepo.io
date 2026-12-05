@@ -40,9 +40,9 @@ page scrollbar.
   `did you mean …?` suggestion. The four shell eggs (`sudo`, `rm`, `exit`, `cd`)
   answer with their in-character refusals rather than doing anything.
 - **Boot.** A 1.45s POST plays once per browser tab (`sessionStorage`). It is
-  skipped immediately by any key, any pointer press, the `skip [esc]` button or
-  Escape, and the dismissing input cannot also run a command. `?boot=1` replays
-  it without persisting; the `boot` command replays it in-session.
+  skipped immediately by any key, any click, the `skip [esc]` button or Escape,
+  and the dismissing input cannot also run a command. `?boot=1` replays it
+  without persisting; the `boot` command replays it in-session.
 - **Dossiers.** `about` opens the About dossier; `open capmatch` or
   `open retrorepo` opens a project dossier, as does clicking a project row.
   The dossier is a modal window over the console with focus trapped inside.

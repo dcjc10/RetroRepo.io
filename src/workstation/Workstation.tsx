@@ -92,7 +92,12 @@ export function Workstation({ session, dossierOpen }: WorkstationProps) {
   }, [dossierOpen, run])
 
   return (
-    <div className="ws-app" data-testid="app">
+    <div
+      className="ws-app"
+      data-testid="app"
+      inert={dossierOpen}
+      aria-hidden={dossierOpen || undefined}
+    >
       <main className="ws-main">
         <section
           className="ws-console"

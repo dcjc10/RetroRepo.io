@@ -426,7 +426,7 @@ body {
 }
 
 .ws-collapsed-hint {
-  color: var(--color-line-strong);
+  color: var(--color-hint);
   font-size: 9px;
 }
 
@@ -523,7 +523,7 @@ body {
 
 .ws-prompt-hint {
   flex: 0 0 auto;
-  color: var(--color-line-strong);
+  color: var(--color-hint);
   font-family: var(--font-mono);
   font-size: 9px;
   letter-spacing: 0.08em;
@@ -722,7 +722,7 @@ body {
 .ws-rail-serial {
   border-top: 1px solid var(--color-line);
   padding-top: 10px;
-  color: var(--color-line-strong);
+  color: var(--color-hint);
   font-family: var(--font-mono);
   font-size: 9px;
   letter-spacing: 0.14em;

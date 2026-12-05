@@ -40,10 +40,6 @@ export function BootGate({ children, replayToken = 0 }: BootGateProps) {
   const startedAt = useRef<number | null>(null)
   const lastFrame = useRef<BootFrame>(INITIAL_BOOT_FRAME)
   const lastReplayToken = useRef(replayToken)
-  const clickGuard = useRef<{
-    handler: (event: MouseEvent) => void
-    timer: number
-  } | null>(null)
 
   const running = active && !reducedMotion
 
@@ -54,39 +50,6 @@ export function BootGate({ children, replayToken = 0 }: BootGateProps) {
 
     setActive(false)
   }, [plan.persist])
-
-  const clearClickGuard = useCallback(() => {
-    const guard = clickGuard.current
-
-    if (!guard) {
-      return
-    }
-
-    clickGuard.current = null
-    document.removeEventListener('click', guard.handler, true)
-    window.clearTimeout(guard.timer)
-  }, [])
-
-  // A pointerdown dismisses the overlay, but the browser still dispatches a
-  // click afterwards at the same coordinates. Swallow that one click so the
-  // input that ended boot cannot also press a deck button underneath it.
-  const swallowNextClick = useCallback(() => {
-    if (clickGuard.current) {
-      return
-    }
-
-    const handler = (event: MouseEvent) => {
-      event.preventDefault()
-      event.stopImmediatePropagation()
-      clearClickGuard()
-    }
-
-    const timer = window.setTimeout(clearClickGuard, 700)
-    clickGuard.current = { handler, timer }
-    document.addEventListener('click', handler, true)
-  }, [clearClickGuard])
-
-  useEffect(() => clearClickGuard, [clearClickGuard])
 
   useEffect(() => {
     if (!running) {
@@ -99,21 +62,30 @@ export function BootGate({ children, replayToken = 0 }: BootGateProps) {
       finish()
     }
 
-    const onPointerDown = (event: PointerEvent) => {
+    // The overlay covers the viewport, so a click is dispatched to it (or to
+    // the skip button inside it). Consume that same gesture here: dismissing on
+    // pointerdown instead would unmount the overlay before mouseup, letting the
+    // trailing click land on whatever console control sits underneath.
+    const onClick = (event: MouseEvent) => {
+      const target = event.target
+
+      if (!(target instanceof Element) || !target.closest('.boot-overlay')) {
+        return
+      }
+
       event.preventDefault()
       event.stopImmediatePropagation()
-      swallowNextClick()
       finish()
     }
 
     document.addEventListener('keydown', onKeyDown, true)
-    document.addEventListener('pointerdown', onPointerDown, true)
+    document.addEventListener('click', onClick, true)
 
     return () => {
       document.removeEventListener('keydown', onKeyDown, true)
-      document.removeEventListener('pointerdown', onPointerDown, true)
+      document.removeEventListener('click', onClick, true)
     }
-  }, [finish, running, swallowNextClick])
+  }, [finish, running])
 
   useEffect(() => {
     if (replayToken === lastReplayToken.current) {
