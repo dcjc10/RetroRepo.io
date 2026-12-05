@@ -29,7 +29,7 @@ export const timeline = [
     title: 'RetroRepo.io — This Portfolio',
     org: 'Personal project',
     detail:
-      'React 19, Vite, TypeScript, Tailwind CSS v4, and Motion, deployed statically to GitHub Pages via GitHub Actions.',
+      'React 19, Vite, TypeScript, and Tailwind CSS v4, deployed statically to GitHub Pages via GitHub Actions.',
     status: 'in progress',
   },
 ] as const satisfies readonly TimelineEntry[]

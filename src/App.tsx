@@ -1,139 +1,118 @@
-import { lazy, Suspense, useEffect } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useLocation, useMatch, useNavigate } from 'react-router-dom'
 
-import { Route, Routes, useLocation } from 'react-router-dom'
+import { BootGate, CrtOverlay } from '@/components/effects'
+import { projects } from '@/data/projects'
+import { DossierDialog } from '@/dossier/DossierDialog'
+import type { DossierTarget } from '@/session/types'
+import { useSession } from '@/session/useSession'
+import { Workstation } from '@/workstation/Workstation'
+import '@/styles/workstation.css'
 
-import { BootGate } from '@/components/effects'
-import { Layout } from '@/components/layout/Layout'
-import { MonoButton, TerminalWindow } from '@/components/ui'
-import AboutSection from '@/sections/about/AboutSection'
-import ContactSection from '@/sections/contact/ContactSection'
-import HomeSection from '@/sections/home/HomeSection'
-import ProjectsSection from '@/sections/projects/ProjectsSection'
-import SkillsSection from '@/sections/skills/SkillsSection'
+/**
+ * App renders the workstation exactly once. Routes never swap the page: the
+ * dossier is derived from the location and overlays the still-mounted console,
+ * so the session log survives open/close, including on deep links.
+ */
+export default function App() {
+  const navigate = useNavigate()
+  const location = useLocation()
+  const projectMatch = useMatch('/projects/:projectId')
+  const aboutMatch = useMatch('/about')
 
-const ProjectDocsView = lazy(
-  () => import('@/sections/projects/docs/ProjectDocsView'),
-)
+  const [bootToken, setBootToken] = useState(0)
 
-function ScrollToTop() {
-  const { pathname, hash } = useLocation()
+  const handleOpenDossier = useCallback(
+    (target: DossierTarget) => {
+      navigate(
+        target.kind === 'about'
+          ? '/about'
+          : `/projects/${target.projectId}`,
+      )
+    },
+    [navigate],
+  )
+
+  const replayBoot = useCallback(() => {
+    setBootToken((current) => current + 1)
+  }, [])
+
+  const goHome = useCallback(() => {
+    navigate('/', { replace: true })
+  }, [navigate])
+
+  const session = useSession({
+    openDossier: handleOpenDossier,
+    replayBoot,
+    goHome,
+  })
+
+  const project = projectMatch
+    ? (projects.find(
+        (candidate) => candidate.id === projectMatch.params.projectId,
+      ) ?? null)
+    : null
+
+  const projectId = project?.id ?? null
+  const isAbout = aboutMatch !== null
+
+  const dossierTarget = useMemo<DossierTarget | null>(() => {
+    if (isAbout) {
+      return { kind: 'about' }
+    }
+
+    if (projectId) {
+      return { kind: 'project', projectId }
+    }
+
+    return null
+  }, [isAbout, projectId])
+
+  const pathname = location.pathname
+  const isKnownRoute = pathname === '/' || dossierTarget !== null
+  const { reportUnknownPath, clearUnknownPath, sessionEpoch } = session
 
   useEffect(() => {
-    if (hash) {
+    if (isKnownRoute) {
+      clearUnknownPath()
       return
     }
 
-    window.scrollTo({ top: 0, behavior: 'instant' })
-  }, [pathname, hash])
+    reportUnknownPath(pathname)
+    // A boot that finishes resets the log (and the de-dup ref), so re-assert
+    // the route error afterwards: the unknown path is still the current state.
+  }, [clearUnknownPath, isKnownRoute, pathname, reportUnknownPath, sessionEpoch])
 
-  return null
-}
+  const { noteDossierClosed } = session
+  const previousDossier = useRef<DossierTarget | null>(null)
 
-function ProjectDocsFallback() {
-  return (
-    <section
-      aria-busy="true"
-      aria-label="Project documentation loading"
-      className="min-h-[calc(100dvh-4rem)] pb-16 pt-8 sm:pt-10"
-    >
-      <div className="container-ws">
-        <TerminalWindow
-          title="MOUNTING // project documentation"
-          path="loading"
-          bodyClassName="p-4 sm:p-6"
-        >
-          <p className="font-mono text-micro uppercase tracking-[0.14em] text-accent">
-            mount in progress
-          </p>
-          <p className="mt-3 max-w-[var(--measure)] text-small text-muted">
-            The project dossier is loading. The workstation chrome stays online.
-          </p>
-        </TerminalWindow>
-      </div>
-    </section>
-  )
-}
+  // Reconcile the log whenever a dossier leaves the route, including browser
+  // back/forward, not only the explicit close button.
+  useEffect(() => {
+    const previous = previousDossier.current
+    previousDossier.current = dossierTarget
 
-function NotFound() {
-  const { pathname } = useLocation()
+    if (previous && !dossierTarget) {
+      noteDossierClosed(previous)
+    }
+  }, [dossierTarget, noteDossierClosed])
+
+  const handleCloseDossier = useCallback(() => {
+    navigate('/', { replace: true })
+  }, [navigate])
 
   return (
-    <section className="section-shell" aria-labelledby="not-found-title">
-      <div className="container-ws">
-        <TerminalWindow
-          title="ERR.404 // route not found"
-          path={pathname}
-          bodyClassName="p-4 sm:p-6"
-        >
-          <p className="font-mono text-micro uppercase tracking-[0.14em] text-warn">
-            exit code 404
-          </p>
+    <BootGate replayToken={bootToken} onFinish={session.reset}>
+      <Workstation session={session} dossierOpen={dossierTarget !== null} />
 
-          <h1
-            id="not-found-title"
-            className="mt-3 font-display text-display-m text-paper"
-          >
-            Route not found
-          </h1>
+      {dossierTarget ? (
+        <DossierDialog target={dossierTarget} onClose={handleCloseDossier} />
+      ) : null}
 
-          <p className="mt-3 max-w-[var(--measure)] text-small text-muted">
-            No module is mounted at this path. The workstation is still online.
-          </p>
-
-          <div className="mt-6">
-            <MonoButton
-              href={import.meta.env.BASE_URL}
-              variant="solid"
-              size="md"
-            >
-              return home
-            </MonoButton>
-          </div>
-        </TerminalWindow>
-      </div>
-    </section>
-  )
-}
-
-export default function App() {
-  return (
-    <BootGate>
-      <ScrollToTop />
-
-      <Routes>
-        <Route
-          path="/"
-          element={
-            <Layout>
-              <HomeSection />
-              <AboutSection />
-              <ProjectsSection />
-              <SkillsSection />
-              <ContactSection />
-            </Layout>
-          }
-        />
-
-        <Route
-          path="/projects/:projectId"
-          element={
-            <Layout>
-              <Suspense fallback={<ProjectDocsFallback />}>
-                <ProjectDocsView />
-              </Suspense>
-            </Layout>
-          }
-        />
-
-        <Route
-          path="*"
-          element={
-            <Layout>
-              <NotFound />
-            </Layout>
-          }
-        />
-      </Routes>
+      <div className="crt-scanlines" aria-hidden="true" />
+      <div className="crt-grain" aria-hidden="true" />
+      <div className="crt-vignette" aria-hidden="true" />
+      <CrtOverlay />
     </BootGate>
   )
 }

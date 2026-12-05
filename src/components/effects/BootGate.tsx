@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-import { useEscapeKey, usePrefersReducedMotion } from '@/hooks'
+import { usePrefersReducedMotion } from '@/hooks'
 
 import { BootOverlay } from './BootOverlay'
 import {
@@ -17,6 +17,18 @@ import '@/styles/crt.css'
 
 type BootGateProps = {
   children: ReactNode
+  /**
+   * Additive replay signal used by the `boot` console command. Bumping it
+   * restarts the existing timeline without remounting the console; the boot
+   * timing itself is untouched.
+   */
+  replayToken?: number
+  /**
+   * Fired once each time the overlay transitions from active to inactive,
+   * however that happens (natural completion, key, click or skip). Boots that
+   * are remembered and never start do not fire it.
+   */
+  onFinish?: () => void
 }
 
 /**
@@ -25,7 +37,11 @@ type BootGateProps = {
  * driven by one clock derived from elapsed time, so StrictMode's double effect
  * setup resumes the same timeline instead of restarting it.
  */
-export function BootGate({ children }: BootGateProps) {
+export function BootGate({
+  children,
+  replayToken = 0,
+  onFinish,
+}: BootGateProps) {
   const reducedMotion = usePrefersReducedMotion()
   const [plan] = useState(readBootPlan)
   const [active, setActive] = useState(plan.run)
@@ -33,6 +49,23 @@ export function BootGate({ children }: BootGateProps) {
 
   const startedAt = useRef<number | null>(null)
   const lastFrame = useRef<BootFrame>(INITIAL_BOOT_FRAME)
+  const lastReplayToken = useRef(replayToken)
+  const onFinishRef = useRef(onFinish)
+  const wasActive = useRef(active)
+
+  // Keep the latest callback without making the transition effect re-run.
+  useEffect(() => {
+    onFinishRef.current = onFinish
+  }, [onFinish])
+
+  // Fire exactly once on the true -> false edge, including skips and replays.
+  useEffect(() => {
+    if (wasActive.current && !active) {
+      onFinishRef.current?.()
+    }
+
+    wasActive.current = active
+  }, [active])
 
   const running = active && !reducedMotion
 
@@ -44,7 +77,53 @@ export function BootGate({ children }: BootGateProps) {
     setActive(false)
   }, [plan.persist])
 
-  useEscapeKey(finish, running)
+  useEffect(() => {
+    if (!running) {
+      return
+    }
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      event.preventDefault()
+      event.stopImmediatePropagation()
+      finish()
+    }
+
+    // The overlay covers the viewport, so a click is dispatched to it (or to
+    // the skip button inside it). Consume that same gesture here: dismissing on
+    // pointerdown instead would unmount the overlay before mouseup, letting the
+    // trailing click land on whatever console control sits underneath.
+    const onClick = (event: MouseEvent) => {
+      const target = event.target
+
+      if (!(target instanceof Element) || !target.closest('.boot-overlay')) {
+        return
+      }
+
+      event.preventDefault()
+      event.stopImmediatePropagation()
+      finish()
+    }
+
+    document.addEventListener('keydown', onKeyDown, true)
+    document.addEventListener('click', onClick, true)
+
+    return () => {
+      document.removeEventListener('keydown', onKeyDown, true)
+      document.removeEventListener('click', onClick, true)
+    }
+  }, [finish, running])
+
+  useEffect(() => {
+    if (replayToken === lastReplayToken.current) {
+      return
+    }
+
+    lastReplayToken.current = replayToken
+    startedAt.current = null
+    lastFrame.current = INITIAL_BOOT_FRAME
+    setFrame(INITIAL_BOOT_FRAME)
+    setActive(true)
+  }, [replayToken])
 
   useEffect(() => {
     if (!running) {

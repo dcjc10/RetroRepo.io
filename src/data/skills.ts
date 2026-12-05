@@ -37,7 +37,7 @@ export const skillCategories = [
       {
         name: 'CSS3',
         evidence:
-          'Styling and responsive layout in both project interfaces; print and reduced-motion rules in this build.',
+          'Styling and responsive layout in both project interfaces; the one-screen console grid and dossier pagination styles in this build.',
         source: 'capmatch',
       },
     ],
