@@ -296,6 +296,25 @@ async function runKeyboard(page, baseUrl, viewport, run) {
     const prompt = await page.$(SEL.prompt)
     if (!prompt) { current.skipped = 'prompt missing'; return }
     current.ran = true
+
+    // 1-6 must fire from the page and from a focused deck button, but a digit
+    // typed while the prompt is focused must stay in the prompt.
+    await page.evaluate(() => { if (document.activeElement instanceof HTMLElement) document.activeElement.blur() })
+    await page.keyboard.press('2'); await sleep(250)
+    if ((await page.$eval('[data-cmd="projects"]', (el) => el.getAttribute('aria-current')).catch(() => null)) !== 'true') {
+      addFailure(current, run, viewport, '1-6 failed from the page', 'pressing 2 did not activate projects')
+    }
+    await page.click('[data-cmd="whoami"]'); await sleep(200)
+    await page.keyboard.press('3'); await sleep(250)
+    if ((await page.$eval('[data-cmd="stack"]', (el) => el.getAttribute('aria-current')).catch(() => null)) !== 'true') {
+      addFailure(current, run, viewport, '1-6 failed from a focused button', 'pressing 3 after clicking whoami did not activate stack')
+    }
+    await prompt.click()
+    await page.keyboard.press('4'); await sleep(100)
+    const typedDigit = await page.$eval(SEL.prompt, (el) => el.value).catch(() => null)
+    if (typedDigit !== '4') addFailure(current, run, viewport, 'digit did not type in the prompt', `value ${JSON.stringify(typedDigit)}`)
+    await page.keyboard.press('Escape')
+
     await prompt.click()
     await page.evaluate((selector) => {
       const input = document.querySelector(selector)

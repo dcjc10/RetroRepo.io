@@ -110,8 +110,8 @@ console is a stage; every view has to own its pane.
   status facts sit in a second zone; metrics and actions form the footer strip.
 - **Right rail** (≥1180px): 236px, separated by a vertical hairline, always
   visible, no scrolling. Blocks, top to bottom: `SESSION` (user, shell, tty,
-  live local time, entry count, current view), `KEYMAP` (1–6 run, ↵ run, ↑↓
-  history, esc clear/close, ctrl+L clear log), `BUILD` (React 19 · Vite,
+  live local time, entry count, current view), `KEYMAP` (1–6 run outside text
+  fields, ↵ run, ↑↓ history, esc clear/close, ctrl+L clear log), `BUILD` (React 19 · Vite,
   static, no tracking), and a bottom serial strip `RR-0414 / CRT-01`. Labels
   9px uppercase muted, values 10–11px. Hidden below 1180px; the layout must be
   identical in spirit without it.

@@ -13,20 +13,19 @@ type WorkstationProps = {
   dossierOpen: boolean
 }
 
-function isTypingTarget(target: EventTarget | null): boolean {
+/**
+ * Only a real text field owns the number keys. Buttons and links do not: after
+ * clicking a deck command the button keeps focus, and the shortcuts must still
+ * work from there.
+ */
+function isTextEntry(target: EventTarget | null): boolean {
   if (!(target instanceof Element)) {
     return false
   }
 
   const tag = target.tagName.toLowerCase()
 
-  if (
-    tag === 'input' ||
-    tag === 'textarea' ||
-    tag === 'select' ||
-    tag === 'button' ||
-    tag === 'a'
-  ) {
+  if (tag === 'input' || tag === 'textarea' || tag === 'select') {
     return true
   }
 
@@ -72,7 +71,7 @@ export function Workstation({ session, dossierOpen }: WorkstationProps) {
         return
       }
 
-      if (isTypingTarget(event.target)) {
+      if (isTextEntry(event.target)) {
         return
       }
 
