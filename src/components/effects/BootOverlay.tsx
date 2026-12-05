@@ -107,6 +107,7 @@ export function BootOverlay({
       <button
         type="button"
         className="boot-skip"
+        data-testid="boot-skip"
         onClick={onSkip}
         aria-label="Skip startup sequence"
       >

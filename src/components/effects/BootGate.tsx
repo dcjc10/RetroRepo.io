@@ -17,6 +17,12 @@ import '@/styles/crt.css'
 
 type BootGateProps = {
   children: ReactNode
+  /**
+   * Additive replay signal used by the `boot` console command. Bumping it
+   * restarts the existing timeline without remounting the console; the boot
+   * timing itself is untouched.
+   */
+  replayToken?: number
 }
 
 /**
@@ -25,7 +31,7 @@ type BootGateProps = {
  * driven by one clock derived from elapsed time, so StrictMode's double effect
  * setup resumes the same timeline instead of restarting it.
  */
-export function BootGate({ children }: BootGateProps) {
+export function BootGate({ children, replayToken = 0 }: BootGateProps) {
   const reducedMotion = usePrefersReducedMotion()
   const [plan] = useState(readBootPlan)
   const [active, setActive] = useState(plan.run)
@@ -33,6 +39,7 @@ export function BootGate({ children }: BootGateProps) {
 
   const startedAt = useRef<number | null>(null)
   const lastFrame = useRef<BootFrame>(INITIAL_BOOT_FRAME)
+  const lastReplayToken = useRef(replayToken)
 
   const running = active && !reducedMotion
 
@@ -45,6 +52,18 @@ export function BootGate({ children }: BootGateProps) {
   }, [plan.persist])
 
   useEscapeKey(finish, running)
+
+  useEffect(() => {
+    if (replayToken === lastReplayToken.current) {
+      return
+    }
+
+    lastReplayToken.current = replayToken
+    startedAt.current = null
+    lastFrame.current = INITIAL_BOOT_FRAME
+    setFrame(INITIAL_BOOT_FRAME)
+    setActive(true)
+  }, [replayToken])
 
   useEffect(() => {
     if (!running) {
