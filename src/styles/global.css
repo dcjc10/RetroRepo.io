@@ -142,14 +142,6 @@
     );
   }
 
-  /* Texture — technical 24px grid for section and panel backgrounds. */
-  .grid-bg {
-    background-image:
-      linear-gradient(to right, rgb(232 229 220 / 0.05) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(232 229 220 / 0.05) 1px, transparent 1px);
-    background-size: 24px 24px;
-  }
-
   /* Surface — the canonical workstation panel: deep fill, 1px line, no radius. */
   .panel {
     background-color: var(--color-deep);
@@ -260,58 +252,4 @@
 
 ::-webkit-scrollbar-thumb:hover {
   background-color: var(--color-accent);
-}
-
-/* Print — drop the workstation textures and render ink on white. */
-@media print {
-  html,
-  body {
-    background: #ffffff !important;
-    color: #000000 !important;
-  }
-
-  .crt-scanlines,
-  .crt-grain,
-  .crt-vignette {
-    display: none !important;
-  }
-
-  .grid-bg {
-    background-image: none !important;
-  }
-
-  .panel {
-    background: #ffffff !important;
-    border-color: #000000 !important;
-  }
-
-  .label,
-  .glow-accent {
-    color: #333333 !important;
-    text-shadow: none !important;
-  }
-
-  a {
-    color: #000000 !important;
-    text-decoration: underline;
-  }
-}
-
-@layer components {
-  /* Rhythm — shared vertical cadence and scroll offset for every section. */
-  .section-shell {
-    padding-block: clamp(4rem, 9vw, 8rem);
-    scroll-margin-top: 5rem;
-  }
-
-  .section-rule {
-    border-top: 1px solid var(--color-line);
-  }
-
-  .container-ws {
-    width: 100%;
-    max-width: var(--container-max);
-    margin-inline: auto;
-    padding-inline: var(--gutter);
-  }
 }

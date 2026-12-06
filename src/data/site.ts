@@ -36,7 +36,7 @@ export const navItems = [
 export const footerColophon = [
   {
     label: 'Built with',
-    value: 'React 19, Vite, TypeScript, Tailwind CSS v4, Motion',
+    value: 'React 19, Vite, TypeScript, Tailwind CSS v4',
   },
   { label: 'Hosting', value: 'GitHub Pages' },
   {

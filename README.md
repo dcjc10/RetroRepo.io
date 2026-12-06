@@ -1,149 +1,168 @@
 # RetroRepo.io
 
 Personal developer portfolio for **Jaycee Dela Cruz** (`dcjc10`), built as an
-industrial-retro developer workstation: charcoal panels, monospace typography,
-signal orange, hairline borders, CRT texture, sharp corners.
+industrial-retro developer workstation. It is one fixed screen with one
+terminal: the document never scrolls, commands change the console, and long
+prose opens in a framed dossier window.
 
 Live URL (once GitHub Pages is switched to GitHub Actions):
-
 <https://dcjc10.github.io/RetroRepo.io/>
 
 ## Stack
 
 - React 19 + TypeScript (strict) + Vite
 - Tailwind CSS v4 through `@tailwindcss/vite` (no PostCSS config)
-- `motion` for the navigation drawer only, `lucide-react` for icons, `react-router-dom`
+- `react-router-dom` for the console/dossier deep links
 - Self-hosted fonts: `@fontsource-variable/jetbrains-mono` and
   `@fontsource/ibm-plex-mono` (400/500/600/700). No external runtime font, CDN,
   analytics, or API request.
 
-## Local development
+## How the console works
 
-Node 24 is expected (`.nvmrc` pins `24`).
+`html`, `body` and the app root are fixed to `100dvh` with `overflow: hidden`.
+Every supported size, command view, dossier page and boot state fits without a
+page scrollbar.
 
-```sh
-npm install
-npm run dev
-```
+- **Session log.** The newest result is expanded and fills the log pane. Earlier
+  entries collapse to one-line rows (`2 records`, `dossier closed`, …) that
+  re-run their command when clicked. At most two collapsed rows show on tall
+  screens and one on short screens; older history becomes `… n earlier · clear`.
+- **Command deck.** Six keycaps — `whoami`, `projects`, `stack`, `timeline`,
+  `contact`, `help` — are always visible and clickable. On desktop the keys
+  `1`–`6` run the same commands from anywhere, including after clicking a deck
+  button and while the prompt is focused. Digits are reserved for the deck.
+- **Prompt.** A real single-line input, with `Enter` to run, `Esc` to clear,
+  `ArrowUp`/`ArrowDown` for history, and `Ctrl+L` to reset the session. Typing a
+  printable character while focus is on the page body moves focus to the prompt
+  and appends it; `1`–`6` are the exception and always run the deck. There is
+  no autofocus.
+- **Commands and eggs.** Input is trimmed, case-insensitive and argv-split on
+  whitespace. Unknown input becomes a `command not found` entry with a
+  `try: help` hint and, when a command is within edit distance 2, a
+  `did you mean …?` suggestion. The four shell eggs (`sudo`, `rm`, `exit`, `cd`)
+  answer with their in-character refusals rather than doing anything.
+- **Boot.** A 1.45s POST plays once per browser tab (`sessionStorage`). It is
+  skipped immediately by any key, any click, the `skip [esc]` button or Escape,
+  and the dismissing input cannot also run a command. However a boot ends —
+  natural completion or a skip — the console resets to a clean `whoami`
+  session. `?boot=1` replays it without persisting; the `boot` command replays
+  it in-session.
+- **Dossiers.** `about` opens the About dossier; `open capmatch` or
+  `open retrorepo` opens a project dossier, as does clicking a project row.
+  The dossier is a modal window over the console with focus trapped inside.
+  Tabs are listed on the left (a horizontal rail on mobile) and content is
+  measured and split into pages that each fit the frame. `prev`/`next`, the
+  arrow keys, and Home/End page; `Esc`, the close button, or a backdrop click
+  closes and restores focus.
 
-## Build, preview, checks
+## Commands
 
-```sh
-npm run lint       # ESLint flat config
-npm run typecheck  # tsc --noEmit -p tsconfig.app.json
-npm run build      # tsc -b && vite build, then copies dist/index.html to dist/404.html
-npm run preview    # serve the built site locally
-```
+| Command | Aliases | What it shows |
+| --- | --- | --- |
+| `whoami` | `about` | Identity view |
+| `projects` | `ls`, `ls projects` | Project table (2 rows) |
+| `stack` | `skills`, `cat stack` | Six skill groups, one line each |
+| `timeline` | — | Three milestones, one line each |
+| `contact` | `connect` | Email / GitHub / CapMatch live |
+| `help` | `?` | Command index |
+| `open <project>` | — | Project dossier (`capmatch`, `retrorepo`) |
+| `clear` | `cls` | Resets to `whoami` |
+| `boot` | — | Replays the boot sequence |
+| `date` | — | Live local date/time |
+| `pwd` | — | `~/portfolio (one screen, no scroll)` |
+| `sudo` | — | Egg: not in the sudoers file |
+| `rm` | — | Egg: the workstation is read-only |
+| `exit` | — | Egg: there is no exit, only whoami |
+| `cd` | — | Egg: already at `~`, it all fits on one screen |
 
-`postbuild` copies `dist/index.html` to `dist/404.html`. GitHub Pages serves that
-file for unknown paths, so deep links such as `/projects/capmatch` boot the SPA
-instead of returning a bare 404.
+## Deep links
 
-## Routes
+| Path | Result |
+| --- | --- |
+| `/` | The console |
+| `/about` | About dossier on its `bio` tab |
+| `/projects/capmatch` | CapMatch dossier on its `overview` tab |
+| `/projects/retrorepo` | RetroRepo.io dossier on its `overview` tab |
+| any other path | Console with a `no module mounted at <path>` entry and a `return home` action |
 
-| Path                 | View                                                          |
-| -------------------- | ------------------------------------------------------------- |
-| `/`                  | Terminal introduction, five-panel dashboard, About, Projects, Skills, Contact |
-| `/projects/:projectId` | Full-screen engineering documentation (lazy-loaded chunk)   |
-| anything else        | Terminal-styled 404 with a route home                         |
+Opening a dossier pushes the route; closing it returns to `/`. The default
+build uses `BrowserRouter` with the Vite base as its basename. A nested
+deployment that cannot own a root `404.html` can opt into `HashRouter` with
+`VITE_ROUTER=hash`.
 
-The documentation route is code-split, and the mobile navigation (the only
-consumer of `motion`) is loaded on demand, so the initial bundle stays small.
+## Accessibility and motion
 
-## Structure
+- Visible 2px orange focus rings (the prompt input is the exception: it has no
+  focus ring or focus line, and the caret is the cue while it is active), one
+  `<main>`, a labelled console region, a labelled `role="log"`, and a
+  visually-hidden live status line.
+- The console is fully keyboard operable; the dossier traps Tab, handles
+  Left/Right/Home/End paging, and restores focus on close.
+- Motion is intentional and always plays, even when the OS reports
+  `prefers-reduced-motion: reduce`. Nothing is gated behind animation: boot can
+  be skipped at any time and command output appears immediately.
+- Every command is a visible button, so nothing requires typing.
+
+## Architecture
 
 ```text
 src/
-  App.tsx                     routes, scroll restoration, lazy docs route
-  components/
-    effects/                  boot sequence (BootGate) and CRT overlay
-    layout/                   header, mobile drawer, footer, skip link
-    media/                    figure lightbox
-    ui/                       panel, terminal window, tags, buttons, rows
-  data/                       typed, verified content (see below)
-  hooks/                      typewriter, scroll spy, focus trap, media queries
-  lib/                        class merge, navigation helpers
-  sections/
-    home/                     terminal intro + developer dashboard
-    about/                    interactive terminal biography + timeline
-    projects/                 file explorer + docs/ (sidebar, sections, figures)
-    skills/                   evidence inventory
-    contact/                  command terminal + contact channels
-  styles/                     tokens, global workstation styles, CRT keyframes
+  App.tsx                    routes, boot gate, dossier overlay, CRT layers
+  session/                   entries, commands, aliases, history, live status
+  workstation/               console shell, chrome, log, prompt, deck, views
+  dossier/                   data -> tabs -> measured blocks -> paginated pages
+  data/                      typed, verified content
+  components/effects/        BootGate, BootOverlay, boot script, CRT overlay
+  components/ui/             StatusDot (the only remaining UI primitive)
+  hooks/                     focus trap, escape key, body scroll lock, media query
+  styles/                    tokens, global base, workstation and dossier CSS, CRT
+scripts/qa.mjs               layout/keyboard QA harness
 ```
 
-## Content authoring
+## Scripts
 
-All copy and project facts live in typed files under `src/data/`:
+```sh
+npm run dev        # Vite dev server
+npm run build      # tsc -b && vite build, then copies index.html to 404.html
+npm run preview    # serve the built site locally
+npm run lint       # ESLint flat config
+npm run typecheck  # tsc --noEmit -p tsconfig.app.json
+npm run qa         # build, serve dist, drive Chrome, write qa/out/report.json
+```
 
-- `profile.ts` — name, handle, role, focus, school, contact links. `location`,
-  `linkedin`, and `avatar` are `null` because they are unknown or unpublished;
-  the UI renders an explicit "not published" row for LinkedIn, never a guessed URL.
-- `skills.ts` — six categories, each item carrying `evidence` and a `source` of
-  `capmatch`, `portfolio`, or `studying`. SQL is intentionally omitted: there is
-  no evidence for it. Counts on the page are derived, not hard-coded.
-- `projects.ts` — CapMatch and RetroRepo.io: objectives, features, challenges,
-  architecture notes, external links, ASCII diagrams. `screenshots` is empty
-  until real captures exist; the figures section uses clearly labelled ASCII
-  schematics instead of fake images. CapMatch's year is `null` because it is
-  unconfirmed, and its source is private.
-- `timeline.ts` — three milestones.
-- `site.ts` — navigation, footer colophon, copyright.
-- `types.ts` — shared content types.
-
-
-## Design system
-
-- `src/styles/tokens.css` — Tailwind v4 `@theme` tokens for colors, fonts, type
-  scale, spacing, radii (0/2px only), easing; `:root` measures, z-index layers,
-  border widths, motion durations.
-- `src/styles/global.css` — base layer, focus rings, CRT/grid textures,
-  `.panel` / `.label` / `.caret` / `.status-dot` utilities, scrollbars, print.
-- `src/styles/crt.css` — boot and route-sweep keyframes, prefixed `boot-`/`crt-`.
-
-Contrast on the `#252525` page background:
-
-| Text token | Hex       | Contrast |
-| ---------- | --------- | -------- |
-| `paper`    | `#E8E5DC` | 12.17:1  |
-| `muted`    | `#A8A49A` | 6.16:1   |
-| `accent`   | `#F07832` | 5.48:1   |
-
-All clear WCAG AA (4.5:1) for body text. Re-measure after changing a color.
-
-## Boot sequence and motion
-
-Reduced motion is **off by default**: animations always play. The site sets
-Motion's `reducedMotion` config to `"never"` and intentionally ignores the OS
-`prefers-reduced-motion: reduce` setting, so the boot overlay, CRT layers,
-route sweep, and typing all run.
-
-- The boot overlay runs once per browser tab (1.9s timeline, 2.1s to unmount).
-  It is skippable with the on-screen control or Escape, never blocks the page
-  beneath it, and `?boot=1` replays it for QA without persisting.
-- Typing uses one `requestAnimationFrame` accumulator (`useTypewriter`), not a
-  timer per character, and always exposes a static text alternative.
-- Visible focus is mandatory: a 2px orange outline with 2px offset. The native
-  cursor is preserved; textures are decorative and `pointer-events: none`.
+`npm run qa` runs the harness in `scripts/qa.mjs`. It checks nine viewports
+from 360×640 to 1920×1080, including landscape 640×360: the page and every
+`[data-scroll-guard]` element must not overflow in any state. It exercises the
+initial view, every deck command, an unknown command, `clear`, both dossiers on
+every tab and page, the 404 route, boot dismissal (including a key press), and
+the keyboard flow (typing, Enter, history, Escape, dossier Tab trap).
+Screenshots and `report.json` land in `qa/out/`. It uses `puppeteer-core`, so
+Chrome must be installed or `CHROME_PATH` must point to it. The QA harness is
+not part of the app.
 
 ## Deployment
 
-`.github/workflows/deploy.yml` runs `npm ci`, lint, typecheck, and build on
-every pull request targeting `main`, so a change is checked before it can
-deploy. On pushes to `main` and on `workflow_dispatch` it additionally uploads
-`dist` and runs the official Pages actions. Pull requests never deploy.
+`.github/workflows/deploy.yml` runs `npm ci`, lint, typecheck and build on pull
+requests, and on pushes to `main` (or manual dispatch) uploads `dist` through the
+official Pages actions. Pull requests never deploy. Set **Settings → Pages →
+Source** to **GitHub Actions** once.
 
-**Owner action required:** in the repository, open **Settings → Pages → Build
-and deployment** and set **Source** to **GitHub Actions**. Until then the
-workflow builds but has nothing to publish.
+`postbuild` copies `dist/index.html` to `dist/404.html`; GitHub Pages serves that
+file for unknown paths so `/projects/capmatch` and `/about` boot the SPA.
 
-## Base path
+The default build is a project site at `/RetroRepo.io/` (`vite.config.ts` sets
+the base; the router basename strips the trailing slash). For the nested preview
+under another repository, build with hash routing so no server rewrite is
+needed:
 
-The site is a GitHub Pages **project site** served from `/RetroRepo.io/`:
+```sh
+VITE_ROUTER=hash npm run build -- --base="/JayceeDelaCruz.io/Experimental%20Portfolio/"
+```
 
-- `vite.config.ts` sets `base: '/RetroRepo.io/'`.
-- The router basename strips the trailing slash:
-  `import.meta.env.BASE_URL.replace(/\/$/, '')`.
+## Content policy
 
-If the repository is renamed, update the Vite base, the router basename, and the
-canonical/OG URLs in `index.html` together.
+All copy and facts live in typed files under `src/data/`. Unknown values stay
+`null` (CapMatch's year, the LinkedIn URL, the avatar) and private sources stay
+private; screenshots stay empty until real captures exist, and ASCII diagrams
+are labelled schematics. There is no analytics, tracking script, CMS, or
+external runtime request; fonts are bundled by Vite.

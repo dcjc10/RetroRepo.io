@@ -16,6 +16,8 @@
   --color-line: #3a3a38;
   --color-line-strong: #4a4a46;
   --color-muted: #a8a49a;
+  /* Small 9px hints must clear 4.5:1 on deep and panel fills. */
+  --color-hint: #969188;
   --color-panel: #1b1b1b;
   --color-ok: #7fb77e;
   --color-warn: #d9a441;
